@@ -61,8 +61,9 @@ python manage.py runserver
 
 Acesse <http://localhost:8000> e entre no painel em <http://localhost:8000/painel/>.
 
-O `.env.example` já vem com `DEBUG=True`, que é o suficiente para rodar no seu
-computador: o banco é um arquivo `db.sqlite3` criado pelo `migrate` e os e-mails
+Não pule o `copy .env.example .env`: sem o `.env`, qualquer comando do `manage.py`
+para com a instrução de criá-lo. O `.env.example` já vem com `DEBUG=True`, que é o
+suficiente para rodar no seu computador: o banco é um arquivo `db.sqlite3` criado pelo `migrate` e os e-mails
 aparecem no terminal, sem servidor de e-mail. Nenhum segredo fica no código (RNF-010).
 
 O `createsuperuser` pede e-mail, nome e senha — não há nome de usuário, porque a

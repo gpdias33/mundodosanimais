@@ -9,22 +9,38 @@ import os
 import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 RUNNING_TESTS = 'test' in sys.argv
 
-load_dotenv(BASE_DIR / '.env')
+ENV_FILE = BASE_DIR / '.env'
+
+load_dotenv(ENV_FILE)
+
+# Sem .env e sem nada no ambiente, o projeto para aqui com uma instrução em vez de
+# um erro de variável faltando lá na frente.
+if not ENV_FILE.exists() and 'DEBUG' not in os.environ and not RUNNING_TESTS:
+    raise ImproperlyConfigured(
+        'Arquivo .env não encontrado em '
+        f'{ENV_FILE}.\n\n'
+        'Crie o seu a partir do modelo, na pasta do projeto:\n'
+        '    Windows:      copy .env.example .env\n'
+        '    Linux/macOS:  cp .env.example .env\n\n'
+        'O modelo já vem pronto para rodar no seu computador (DEBUG=True e SQLite). '
+        'Veja o README.'
+    )
 
 
 def env(name, default=None, required=False):
     """Lê uma variável de ambiente, com valor padrão opcional."""
     value = os.environ.get(name, default)
     if required and not value:
-        raise RuntimeError(
-            f'A variável de ambiente {name} é obrigatória. '
-            'Copie .env.example para .env e preencha os valores.'
+        raise ImproperlyConfigured(
+            f'A variável de ambiente {name} é obrigatória quando DEBUG=False. '
+            f'Preencha {name} no arquivo .env (modelo em .env.example).'
         )
     return value
 
@@ -49,7 +65,11 @@ def env_list(name, default=''):
 
 DEBUG = env_bool('DEBUG', default=False)
 
-SECRET_KEY = env('SECRET_KEY', required=not DEBUG) or 'insecure-somente-para-desenvolvimento'
+# Obrigatória em produção. No ambiente local e nos testes vale a chave descartável.
+SECRET_KEY = (
+    env('SECRET_KEY', required=not (DEBUG or RUNNING_TESTS))
+    or 'insecure-somente-para-desenvolvimento'
+)
 
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', default='localhost,127.0.0.1')
 
