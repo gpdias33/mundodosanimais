@@ -1,0 +1,21 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Início do painel{% endblock %}
+
+{% block content %}
+  {% if indicators %}
+    <div class="row g-4">
+      {% for indicator in indicators %}
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="panel-indicator">
+            <div class="panel-indicator__value">{{ indicator.value }}</div>
+            <div class="panel-indicator__label">{{ indicator.label }}</div>
+            <div class="panel-indicator__hint">{{ indicator.hint }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Os indicadores do seu perfil aparecem aqui conforme as próximas etapas entram.' %}
+  {% endif %}
+{% endblock %}

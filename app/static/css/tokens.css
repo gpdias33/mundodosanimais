@@ -1,0 +1,43 @@
+/* Tokens visuais do Mundo dos Animais.
+ *
+ * Fonte oficial: design_system/ (seção 9 do PRD). Os valores abaixo são copiados de
+ * design_system/Blogs/themewolfs/css/style.css (:root). Nenhuma tela define cor,
+ * tipografia ou espaçamento fora deste arquivo; em caso de diferença, vale o
+ * design_system/.
+ */
+
+:root {
+  /* Cores */
+  --text-primary: #002842;
+  --text-secondary: #485c71;
+  --border-primary: #b7bec8;
+  --border-secondary: #b7bec83d;
+  --bg-primary: #1a3c52;
+  --bg-secondary: #eef6ff;
+  --bg-tertiary: #e2eecd;
+  --icon-primary: #a0aab6;
+  --icon-secondary: #738293;
+  --primary-color: #ffd100;
+  --black-color: #0c0c0c;
+  --white-color: #ffffff;
+
+  /* Superfícies pastel dos cards e categorias */
+  --surface-blue: #dff5fa;
+  --surface-orange: #ffe5d6;
+  --surface-purple: #f3dfff;
+  --surface-green: #edf5dc;
+
+  /* Tipografia */
+  --title-font: "Fredoka", sans-serif;
+  --body-font: "Jost", sans-serif;
+
+  /* Movimento e forma */
+  --transition: all 0.3s;
+  --primary-radius: 8px;
+  --card-radius: 20px;
+  --pill-radius: 5.5rem;
+
+  /* Espaçamento de seção */
+  --section-padding-y: 120px;
+  --section-padding-y-sm: 80px;
+}

@@ -1,0 +1,226 @@
+/* Layout base do blog e do painel.
+ * Só usa os tokens de tokens.css; nenhum valor de cor ou fonte é escrito aqui.
+ */
+
+body {
+  font-family: var(--body-font);
+  background: var(--white-color);
+  color: var(--text-primary);
+  font-size: 1rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6,
+.site-title {
+  font-family: var(--title-font);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--text-primary);
+}
+
+a:hover {
+  color: var(--text-secondary);
+}
+
+/* ---------- Botões ---------- */
+
+.btn-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--primary-color);
+  color: var(--text-primary);
+  font-family: var(--title-font);
+  font-weight: 500;
+  line-height: 1.375;
+  padding: 0.875rem 1.75rem;
+  border: none;
+  border-radius: var(--pill-radius);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.btn-theme:hover {
+  opacity: 0.92;
+  color: var(--text-primary);
+}
+
+.btn-theme:disabled,
+.btn-theme[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Cabeçalho e rodapé ---------- */
+
+.site-header {
+  background: var(--white-color);
+  border-bottom: 1px solid var(--border-secondary);
+  padding: 1.25rem 0;
+}
+
+.site-header__logo img {
+  max-width: 7.5rem;
+  height: auto;
+}
+
+.site-nav a {
+  font-family: var(--title-font);
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.5rem 0.75rem;
+  display: inline-block;
+}
+
+.site-footer {
+  background: var(--bg-primary);
+  color: var(--white-color);
+  padding: 3rem 0 1.5rem;
+}
+
+.site-footer a {
+  color: var(--white-color);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--primary-color);
+}
+
+.site-footer__disclosure {
+  border-top: 1px solid var(--border-secondary);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  font-size: 0.875rem;
+}
+
+/* ---------- Seções e cards ---------- */
+
+.section-padding {
+  padding-top: var(--section-padding-y);
+  padding-bottom: var(--section-padding-y);
+}
+
+@media (max-width: 1199.98px) {
+  .section-padding {
+    padding-top: var(--section-padding-y-sm);
+    padding-bottom: var(--section-padding-y-sm);
+  }
+}
+
+.surface-card {
+  background: var(--white-color);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--card-radius);
+  padding: 2rem 1.5rem;
+  transition: var(--transition);
+}
+
+.surface-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Painel ---------- */
+
+.panel {
+  background: var(--bg-secondary);
+}
+
+.panel-sidebar {
+  background: var(--bg-primary);
+  min-height: 100%;
+  padding: 1.5rem 1rem;
+}
+
+.panel-sidebar a {
+  display: block;
+  color: var(--white-color);
+  text-decoration: none;
+  font-family: var(--title-font);
+  font-weight: 500;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--primary-radius);
+  transition: var(--transition);
+}
+
+.panel-sidebar a:hover,
+.panel-sidebar a[aria-current="page"] {
+  background: var(--primary-color);
+  color: var(--text-primary);
+}
+
+.panel-indicator {
+  background: var(--white-color);
+  border-radius: var(--card-radius);
+  padding: 1.5rem;
+  height: 100%;
+}
+
+.panel-indicator__value {
+  font-family: var(--title-font);
+  font-weight: 700;
+  font-size: 2.5rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.panel-indicator__label {
+  font-family: var(--title-font);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.panel-indicator__hint {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- Estados ---------- */
+
+.state-empty {
+  background: var(--bg-secondary);
+  border-radius: var(--card-radius);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* ---------- Leitura de artigo (RNF de legibilidade, seção 9) ---------- */
+
+.reading-column {
+  max-width: 42rem;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* ---------- Acessibilidade ---------- */
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--primary-color);
+  color: var(--text-primary);
+  padding: 0.75rem 1.25rem;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}

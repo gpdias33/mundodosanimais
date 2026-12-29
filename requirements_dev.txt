@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Qualidade de código e testes
+flake8==7.3.0
+coverage==7.12.0

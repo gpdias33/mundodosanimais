@@ -1,0 +1,49 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Painel · {{ site_name }}{% endblock %}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="{% static 'images/favicon-32x32.png' %}" sizes="32x32" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jost:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="panel">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-3 col-xl-2 px-0">
+        {% include 'components/_sidebar.html' %}
+      </div>
+
+      <div class="col-lg-9 col-xl-10">
+        <main id="conteudo" class="py-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <h1 class="h3 mb-0">{% block page_title %}Painel{% endblock %}</h1>
+            <div class="d-flex align-items-center gap-3">
+              <span class="panel-indicator__hint">{{ request.user.name }}</span>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-theme">Sair</button>
+              </form>
+            </div>
+          </div>
+
+          {% include 'components/_messages.html' %}
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

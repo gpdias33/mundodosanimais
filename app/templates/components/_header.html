@@ -1,0 +1,29 @@
+{% load static %}
+<header class="site-header">
+  <div class="container">
+    <div class="row align-items-center justify-content-between g-3">
+      <div class="col-auto">
+        <div class="site-header__logo">
+          <a href="{% url 'home' %}">
+            <img src="{% static 'images/logo.png' %}" alt="{{ site_name }}">
+          </a>
+        </div>
+      </div>
+
+      <div class="col-auto">
+        <nav class="site-nav" aria-label="Navegação principal">
+          {# As categorias entram na E1, quando o app categories existir. #}
+          <a href="{% url 'home' %}">Início</a>
+        </nav>
+      </div>
+
+      <div class="col-auto">
+        {% if request.user.is_authenticated %}
+          <a class="btn-theme" href="{% url 'panel_home' %}">Painel</a>
+        {% else %}
+          <a class="btn-theme" href="{% url 'login' %}">Entrar</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>

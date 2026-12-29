@@ -1,0 +1,33 @@
+{% load static %}
+{# Menu do painel conforme a permissão (RF-039). Os itens de cada etapa entram
+   junto com o app correspondente; aqui ficam os que já existem. #}
+<nav class="panel-sidebar" aria-label="Menu do painel">
+  <a href="{% url 'home' %}" class="mb-3">
+    <img src="{% static 'images/logo-white.png' %}" alt="{{ site_name }}" width="110">
+  </a>
+
+  <a href="{% url 'panel_home' %}" {% if request.resolver_match.url_name == 'panel_home' %}aria-current="page"{% endif %}>
+    Início
+  </a>
+
+  {% if perms.articles %}
+    <a href="#">Artigos</a>
+  {% endif %}
+
+  {% if request.user.is_editor %}
+    <a href="#">Categorias</a>
+    <a href="#">Tags</a>
+    <a href="#">Autores</a>
+  {% endif %}
+
+  {% if request.user.is_administrator %}
+    <a href="#">Produtos</a>
+    <a href="#">Relatórios</a>
+    <a href="#">Configurações</a>
+    <a href="{% url 'admin:index' %}">Usuários e grupos</a>
+  {% endif %}
+
+  <a href="{% url 'password_change' %}" {% if request.resolver_match.url_name == 'password_change' %}aria-current="page"{% endif %}>
+    Alterar senha
+  </a>
+</nav>

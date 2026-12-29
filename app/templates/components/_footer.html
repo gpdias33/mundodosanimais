@@ -1,0 +1,25 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4 justify-content-between">
+      <div class="col-md-5">
+        <img src="{% static 'images/logo-white.png' %}" alt="{{ site_name }}" class="mb-3" width="120">
+        <p class="mb-0">Conteúdo confiável sobre cuidado e bem-estar animal.</p>
+      </div>
+
+      <div class="col-md-4">
+        <h2 class="h6 text-white">Institucional</h2>
+        {# As páginas institucionais entram na E2, no app pages. #}
+        <p class="mb-0">Contato: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+      </div>
+    </div>
+
+    <div class="site-footer__disclosure">
+      <p class="mb-1">
+        Alguns links neste site são comerciais. Se você comprar por eles, podemos receber
+        uma comissão, sem custo adicional para você.
+      </p>
+      <p class="mb-0">&copy; {% now "Y" %} {{ site_name }}. Todos os direitos reservados.</p>
+    </div>
+  </div>
+</footer>
