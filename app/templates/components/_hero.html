@@ -1,0 +1,41 @@
+{% load static %}
+{% comment %}
+  Abertura da página inicial, no padrão `hero-section` do Design System: frase de
+  apoio com a patinha, título, texto e chamadas. A ilustração é decorativa.
+{% endcomment %}
+<section class="hero" aria-label="Apresentação do blog">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-lg-6 order-2 order-lg-1">
+        <div class="hero__content">
+          <p class="hero__overline">
+            {% include 'components/_paw_icon.html' %}
+            <span>Guias revisados, escritos para o dia a dia</span>
+            {% include 'components/_paw_icon.html' %}
+          </p>
+
+          <h1 class="hero__title">Cuidado e bem-estar animal, com informação confiável</h1>
+
+          <p class="hero__desc">
+            Artigos revisados sobre alimentação, saúde, comportamento e rotina dos
+            animais que vivem com você — escritos por quem cuida, com fontes à vista.
+          </p>
+
+          <div class="hero__actions">
+            <a class="btn-theme" href="#artigos-recentes">Ler os artigos</a>
+            <a class="btn-outline-theme" href="{% url 'contact' %}">Falar com a gente</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6 order-1 order-lg-2">
+        <div class="hero__figure">
+          <img class="hero__image" src="{% static 'images/hero-animais.png' %}"
+               alt="" aria-hidden="true" width="1070" height="638" decoding="async">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <img class="hero__shape" src="{% static 'images/hero-forma.png' %}" alt="" aria-hidden="true">
+</section>

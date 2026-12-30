@@ -1,0 +1,30 @@
+{% load design %}
+{% comment %}
+  Faixa de categorias com as ilustrações do Design System (`pet-categories`).
+  Categoria sem ilustração mostra a patinha sobre a mesma superfície pastel.
+{% endcomment %}
+{% if menu_categories %}
+  <section class="section-padding pt-0 category-strip" aria-label="Categorias do blog">
+    <div class="container">
+      <h2 class="text-center">Escolha a espécie</h2>
+
+      <div class="category-strip__items">
+        {% for category in menu_categories %}
+          {% category_illustration category.slug as illustration %}
+          {% surface_class forloop.counter0 as surface %}
+          <a class="category-strip__item" href="{{ category.get_absolute_url }}">
+            <span class="category-strip__circle category-strip__circle--{{ surface }}">
+              {% if illustration %}
+                <img src="{{ illustration }}" alt="" aria-hidden="true" width="88" height="88"
+                     loading="lazy" decoding="async">
+              {% else %}
+                {% include 'components/_paw_icon.html' %}
+              {% endif %}
+            </span>
+            <span class="category-strip__name">{{ category.name }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}

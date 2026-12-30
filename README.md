@@ -211,6 +211,25 @@ O conteúdo colado no editor é saneado por lista de permissões na gravação: 
 listas, citações, tabelas, links, imagens e vídeo do YouTube ou Vimeo passam; o resto,
 incluindo `<script>`, é removido.
 
+## Identidade visual
+
+Tudo vem do `design_system/` (seção 9 do PRD): cores, tipografia, espaçamentos e
+ilustrações. Nenhuma tela define valor fora de `app/static/css/tokens.css`.
+
+- **Barra do topo** com a frase do site, o e-mail de contato e as redes cadastradas
+  em Configurações; abaixo dela, o menu acompanha a rolagem.
+- **Abertura da página inicial** com a ilustração do Design System, chamada para os
+  artigos e para o contato.
+- **Faixa de categorias** com as ilustrações de `app/static/images/categorias/`. O
+  arquivo é procurado pelo slug da categoria (`caes.png`, `gatos.png`, `peixes.png`,
+  `galinhas.png`, `hamsters.png`, `coelhos.png`); categoria sem ilustração mostra a
+  patinha sobre a mesma superfície pastel. Para dar ilustração a uma categoria nova,
+  basta salvar o PNG com o nome do slug.
+- **Faixa de abertura** nas páginas internas, com trilha e título.
+- **Marca**: sem logotipo em Configurações, o cabeçalho, o rodapé e o painel mostram o
+  nome do site em texto. Suba um logotipo na biblioteca de imagens e escolha-o em
+  `/painel/configuracoes/` para substituir.
+
 ## Portal público
 
 | Página | O que traz |

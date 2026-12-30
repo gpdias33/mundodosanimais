@@ -3,7 +3,14 @@
   <div class="container">
     <div class="row g-4 justify-content-between">
       <div class="col-md-5">
-        <img src="{% static 'images/logo-white.png' %}" alt="{{ site_name }}" class="mb-3" width="120">
+        {% if site_setting.logo %}
+          <img src="{{ site_setting.logo.file.url }}" alt="{{ site_name }}" class="mb-3" height="48">
+        {% else %}
+          <span class="wordmark wordmark--light mb-3">
+            {% include 'components/_paw_icon.html' %}
+            <span class="wordmark__text">{{ site_name }}</span>
+          </span>
+        {% endif %}
         <p class="mb-0">{{ site_tagline }}</p>
       </div>
 

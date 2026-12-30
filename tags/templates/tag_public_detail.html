@@ -1,12 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
+  {% include 'components/_page_header.html' with page_header_title=tag.name page_header_lead='Artigos marcados com esta tag.' %}
+
   <section class="section-padding">
     <div class="container">
-      {% include 'components/_breadcrumbs.html' with current_page_title=tag.name %}
-
-      <h1>{{ tag.name }}</h1>
-
       {% if articles %}
         <div class="row g-4 mt-1">
           {% for article in articles %}

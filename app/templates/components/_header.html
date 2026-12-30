@@ -10,7 +10,11 @@
         {% if site_setting.logo %}
           <img src="{{ site_setting.logo.file.url }}" alt="{{ site_name }}" height="48">
         {% else %}
-          <img src="{% static 'images/logo.png' %}" alt="{{ site_name }}">
+          {# Sem logotipo em Configurações, a marca é o próprio nome do site. #}
+          <span class="wordmark">
+            {% include 'components/_paw_icon.html' %}
+            <span class="wordmark__text">{{ site_name }}</span>
+          </span>
         {% endif %}
       </a>
 

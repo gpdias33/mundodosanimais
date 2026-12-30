@@ -1,24 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <section class="section-padding">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-8">
-          <h1>Cuidado e bem-estar animal, com informação confiável</h1>
-          <p class="reading-column mt-3">{{ site_tagline }}</p>
-        </div>
-      </div>
-
-      {% if categories %}
-        <nav class="category-pills mt-4" aria-label="Categorias">
-          {% for category in categories %}
-            <a href="{{ category.get_absolute_url }}" class="category-pill">{{ category.name }}</a>
-          {% endfor %}
-        </nav>
-      {% endif %}
-    </div>
-  </section>
+  {% include 'components/_hero.html' %}
+  {% include 'components/_category_strip.html' %}
 
   {% if featured_articles %}
     <section class="section-padding pt-0">
@@ -36,7 +20,7 @@
   {% endif %}
 
   {% if recent_articles %}
-    <section class="section-padding pt-0">
+    <section class="section-padding pt-0" id="artigos-recentes">
       <div class="container">
         <h2>Mais recentes</h2>
         <div class="row g-4 mt-1">
@@ -49,7 +33,7 @@
       </div>
     </section>
   {% else %}
-    <section class="section-padding pt-0">
+    <section class="section-padding pt-0" id="artigos-recentes">
       <div class="container">
         {% include 'components/_empty_state.html' with empty_message='Ainda não há artigos publicados. Volte em breve.' %}
       </div>

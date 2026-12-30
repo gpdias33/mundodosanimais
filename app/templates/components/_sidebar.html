@@ -4,8 +4,11 @@
   com o app correspondente; aqui ficam os que já existem.
 {% endcomment %}
 <nav class="panel-sidebar" aria-label="Menu do painel">
-  <a href="{% url 'home' %}" class="mb-3">
-    <img src="{% static 'images/logo-white.png' %}" alt="{{ site_name }}" width="110">
+  <a href="{% url 'home' %}" class="panel-sidebar__brand mb-3">
+    <span class="wordmark wordmark--light">
+      {% include 'components/_paw_icon.html' %}
+      <span class="wordmark__text">{{ site_name }}</span>
+    </span>
   </a>
 
   <a href="{% url 'panel_home' %}" {% if request.resolver_match.url_name == 'panel_home' %}aria-current="page"{% endif %}>

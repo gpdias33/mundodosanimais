@@ -601,3 +601,321 @@ a:hover {
 .product-block {
   margin-top: 3rem;
 }
+
+/* ---------- Barra do topo (header-top do Design System) ---------- */
+
+.topbar {
+  background: var(--text-primary);
+  padding: 0.625rem 0;
+  font-size: 0.875rem;
+}
+
+.topbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.topbar__tagline {
+  margin: 0;
+  color: var(--white-color);
+  font-family: var(--title-font);
+  font-weight: 500;
+}
+
+.topbar__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topbar a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.topbar a:hover,
+.topbar a:focus-visible {
+  color: var(--primary-color);
+}
+
+.topbar__separator {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.topbar__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .topbar__inner {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* O cabeçalho acompanha a rolagem, sem cobrir a barra do topo. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--white-color);
+}
+
+/* ---------- Abertura da página inicial (hero-section) ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-tertiary);
+  padding: 3.5rem 0 5rem;
+}
+
+.hero > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.hero__overline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--title-font);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: clamp(2rem, 3.5vw + 1rem, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.hero__desc {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero__figure {
+  position: relative;
+  text-align: center;
+}
+
+.hero__image {
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+}
+
+.hero__shape {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 991.98px) {
+  .hero {
+    padding: 2.5rem 0 3.5rem;
+  }
+
+  .hero__image {
+    max-width: 22rem;
+  }
+}
+
+.paw-icon {
+  flex-shrink: 0;
+  height: 1.125rem;
+  width: auto;
+  color: var(--text-primary);
+}
+
+/* Botão secundário, par do .btn-theme. */
+.btn-outline-theme {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border: 2px solid var(--text-primary);
+  border-radius: var(--pill-radius);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--title-font);
+  font-weight: 600;
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.btn-outline-theme:hover,
+.btn-outline-theme:focus-visible {
+  background: var(--text-primary);
+  color: var(--white-color);
+}
+
+/* ---------- Faixa de categorias (pet-categories) ---------- */
+
+.category-strip__items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem 2rem;
+  margin-top: 2rem;
+}
+
+.category-strip__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+
+.category-strip__item:hover,
+.category-strip__item:focus-visible {
+  transform: translateY(-4px);
+}
+
+.category-strip__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8.25rem;
+  height: 8.25rem;
+  border-radius: 2.5rem;
+}
+
+.category-strip__circle img {
+  width: 5.5rem;
+  height: 5.5rem;
+  object-fit: contain;
+}
+
+.category-strip__circle .paw-icon {
+  height: 3rem;
+  opacity: 0.55;
+}
+
+.category-strip__circle--surface-blue { background: var(--surface-blue); }
+.category-strip__circle--surface-orange { background: var(--surface-orange); }
+.category-strip__circle--surface-purple { background: var(--surface-purple); }
+.category-strip__circle--surface-green { background: var(--surface-green); }
+
+.category-strip__name {
+  font-family: var(--title-font);
+  font-weight: 500;
+  font-size: 1.125rem;
+}
+
+@media (max-width: 575.98px) {
+  .category-strip__circle {
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 2rem;
+  }
+
+  .category-strip__circle img {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+}
+
+/* ---------- Faixa de abertura das páginas internas ---------- */
+
+.page-header {
+  background: var(--bg-secondary);
+  padding: 2rem 0 2.25rem;
+}
+
+.page-header .breadcrumbs {
+  margin-bottom: 0.75rem;
+}
+
+.page-header__title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: clamp(1.75rem, 2.5vw + 1rem, 2.75rem);
+}
+
+.page-header__lead {
+  margin: 0.75rem 0 0;
+  max-width: 44rem;
+  color: var(--text-secondary);
+}
+
+.page-header__meta {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- Marca em texto, quando não há logotipo cadastrado ---------- */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--title-font);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.wordmark .paw-icon {
+  height: 1.5rem;
+  color: var(--primary-color);
+}
+
+.wordmark--light,
+.wordmark--light .wordmark__text {
+  color: var(--white-color);
+}
+
+.panel-sidebar__brand {
+  display: block;
+  padding: 0.25rem 0.75rem 1rem;
+}
+
+.panel-sidebar__brand:hover {
+  background: transparent;
+}
+
+@media (max-width: 575.98px) {
+  .wordmark {
+    font-size: 1.25rem;
+  }
+}
+
+/* Depois da faixa de abertura, a seção não precisa de tanto respiro no topo. */
+.page-header + .section-padding {
+  padding-top: 2.5rem;
+}

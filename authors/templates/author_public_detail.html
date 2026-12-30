@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
 {% block content %}
+  {% include 'components/_page_header.html' with page_header_title=author.name page_header_lead=author.credentials %}
+
   <section class="section-padding">
     <div class="container">
-      {% include 'components/_breadcrumbs.html' with current_page_title=author.name %}
-
-      <div class="row g-4 align-items-center mt-1">
+      <div class="row g-4 align-items-center">
         {% if author.photo %}
           <div class="col-auto">
             <img src="{{ author.photo.file.url }}" alt="{{ author.photo.alt_text }}"

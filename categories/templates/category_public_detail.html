@@ -1,15 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
+  {% include 'components/_page_header.html' with page_header_title=category.name page_header_lead=category.description %}
+
   <section class="section-padding">
     <div class="container">
-      {% include 'components/_breadcrumbs.html' with current_page_title=category.name %}
-
-      <h1>{{ category.name }}</h1>
-      {% if category.description %}
-        <p class="reading-column mt-3">{{ category.description }}</p>
-      {% endif %}
-
       {% if children %}
         <nav class="category-pills mt-3" aria-label="Subcategorias">
           {% for child in children %}

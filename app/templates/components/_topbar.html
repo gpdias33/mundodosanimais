@@ -1,0 +1,26 @@
+{% comment %}
+  Barra do topo, acima do menu (seção 9 do PRD; `header-top` do Design System).
+  Traz a frase do site, o e-mail de contato e as redes cadastradas em Configurações.
+{% endcomment %}
+<div class="topbar">
+  <div class="container">
+    <div class="topbar__inner">
+      <p class="topbar__tagline">{{ site_tagline }}</p>
+
+      <div class="topbar__links">
+        {% if contact_email %}
+          <a href="mailto:{{ contact_email }}" class="topbar__email">{{ contact_email }}</a>
+        {% endif %}
+
+        {% if social_links %}
+          <span class="topbar__separator" aria-hidden="true">·</span>
+          <nav class="topbar__social" aria-label="Redes sociais">
+            {% for label, url in social_links %}
+              <a href="{{ url }}" rel="noopener noreferrer">{{ label }}</a>
+            {% endfor %}
+          </nav>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

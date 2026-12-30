@@ -1,0 +1,25 @@
+{% comment %}
+  Faixa de abertura das páginas internas: trilha, título e, quando houver, uma
+  linha de apoio. Usa a superfície clara do Design System.
+
+  Espera `page_header_title` e, opcionais, `breadcrumbs`, `page_header_lead` e
+  `page_header_meta`.
+{% endcomment %}
+<section class="page-header" aria-label="Abertura da página">
+  <div class="container">
+    {% include 'components/_breadcrumbs.html' with current_page_title=page_header_title %}
+
+    <h1 class="page-header__title">
+      {% include 'components/_paw_icon.html' %}
+      {{ page_header_title }}
+    </h1>
+
+    {% if page_header_lead %}
+      <p class="page-header__lead">{{ page_header_lead }}</p>
+    {% endif %}
+
+    {% if page_header_meta %}
+      <p class="page-header__meta">{{ page_header_meta }}</p>
+    {% endif %}
+  </div>
+</section>

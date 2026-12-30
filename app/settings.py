@@ -143,6 +143,11 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'app.context_processors.site',
             ],
+            # `app` é o projeto, não um app instalado: a biblioteca de tags é
+            # registrada à mão para que `{% load design %}` funcione.
+            'libraries': {
+                'design': 'app.templatetags.design',
+            },
         },
     },
 ]

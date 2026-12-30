@@ -501,6 +501,62 @@ class ErrorPageTests(PublicTestCase):
         self.assertContains(response, 'Cães', status_code=404)
 
 
+class LayoutTests(PublicTestCase):
+    """Peças visuais vindas do Design System (seção 9 do PRD)."""
+
+    def test_topbar_shows_contact_and_social(self):
+        setting = SiteSetting.load()
+        setting.contact_email = 'contato@exemplo.com'
+        setting.instagram_url = 'https://instagram.com/mundodosanimais'
+        setting.save()
+
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'topbar__tagline')
+        self.assertContains(response, 'contato@exemplo.com')
+        self.assertContains(response, 'https://instagram.com/mundodosanimais')
+
+    def test_home_opens_with_the_hero(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'hero__title')
+        self.assertContains(response, 'images/hero-animais.png')
+        self.assertContains(response, 'artigos-recentes')
+
+    def test_category_strip_uses_the_illustrations(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'Escolha a espécie')
+        self.assertContains(response, 'images/categorias/caes.png')
+        self.assertContains(response, 'images/categorias/gatos.png')
+
+    def test_category_without_illustration_falls_back_to_the_paw(self):
+        Category.objects.create(name='Cavalos', order=9)
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'Cavalos')
+        self.assertNotContains(response, 'images/categorias/cavalos.png')
+        self.assertContains(response, 'paw-icon')
+
+    def test_inner_pages_open_with_the_band(self):
+        page = Page.objects.create(title='Sobre', slug='sobre', body='<p>Quem somos.</p>')
+        for url in (self.dogs.get_absolute_url(), page.get_absolute_url(), reverse('contact')):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'page-header__title')
+                self.assertContains(response, 'Trilha de navegação')
+
+    def test_brand_falls_back_to_the_site_name(self):
+        """Sem logotipo em Configurações, a marca é o nome do site."""
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'wordmark__text')
+        self.assertNotContains(response, 'images/logo.png')
+
+    def test_brand_uses_the_configured_logo(self):
+        setting = SiteSetting.load()
+        setting.logo = self.image
+        setting.save()
+
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, self.image.file.url)
+
+
 class TemplateHygieneTests(PublicTestCase):
     """Comentário de template não pode vazar para a página.
 

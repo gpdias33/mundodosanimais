@@ -1,21 +1,15 @@
 {% extends 'base.html' %}
 
 {% block content %}
+  {% include 'components/_page_header.html' with page_header_title='Contato' page_header_lead='Dúvidas, sugestões ou correções sobre um artigo.' %}
+
   <section class="section-padding">
     <div class="container">
       <div class="row justify-content-center">
         <div class="col-12 col-lg-8">
-          {% include 'components/_breadcrumbs.html' with current_page_title='Contato' %}
-
-          <h1 class="mt-3">{{ page.title|default:'Contato' }}</h1>
-
           {% if page.body %}
             {# `safe`: conteúdo saneado na gravação. #}
-            <div class="article-body reading-column mt-3">{{ page.body|safe }}</div>
-          {% else %}
-            <p class="reading-column mt-3">
-              Dúvidas, sugestões ou correções sobre um artigo? Escreva abaixo.
-            </p>
+            <div class="article-body reading-column">{{ page.body|safe }}</div>
           {% endif %}
 
           <form method="post" novalidate class="mt-4">
