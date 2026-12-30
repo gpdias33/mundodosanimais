@@ -16,6 +16,7 @@ from analytics.services import register_view
 from app import seo
 from app.text import normalize_search
 from categories.models import Category
+from products import rendering as product_rendering
 
 from .models import Article, Status
 
@@ -79,6 +80,17 @@ class ArticlePublicDetailView(seo.SeoMixin, DetailView):
         context['tags'] = article.tags.all()
         context['breadcrumbs'] = self.breadcrumbs(article)
         context['is_preview'] = not article.is_public
+
+        # Produtos: cards no meio do texto e bloco ao final (RF-029, RF-030).
+        from pages.models import SiteSetting
+
+        disclosure = SiteSetting.load().commercial_disclosure
+        context['body_html'] = product_rendering.render_body(article, disclosure)
+        context['end_product_cards'] = product_rendering.end_block_cards(
+            article,
+            disclosure,
+            first_is_new=not product_rendering.has_in_text_products(article),
+        )
         return context
 
     # ---- SEO (RF-034, RF-035, RF-037)

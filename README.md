@@ -86,6 +86,8 @@ python manage.py test                 # suíte completa
 python manage.py test authentication  # um app
 python manage.py create_groups        # recria/atualiza os grupos (idempotente)
 python manage.py create_groups --dry-run
+python manage.py purge_data           # expurgo por prazo: cliques e contatos (RN-027)
+python manage.py purge_data --dry-run
 python manage.py collectstatic        # necessário só fora do ambiente local
 flake8                                # estilo de código
 coverage run manage.py test && coverage report
@@ -122,6 +124,9 @@ Para começar do zero, apague `db.sqlite3` e rode `migrate`, `createcachetable`,
 | Páginas | `/painel/paginas/` |
 | Mensagens de contato | `/painel/mensagens/` |
 | Redirecionamentos | `/painel/redirecionamentos/` |
+| Produtos | `/painel/produtos/` |
+| Marketplaces | `/painel/marketplaces/` |
+| Relatório de cliques | `/painel/relatorios/cliques/` |
 | Configurações | `/painel/configuracoes/` |
 | Usuários e grupos | `/django-admin/` |
 
@@ -141,9 +146,10 @@ Criados por `python manage.py create_groups`, conforme a seção 3 do PRD:
 | `Editor` | Revisa, agenda, publica e organiza o conteúdo de todos |
 | `Administrador` | Acessa tudo: usuários, permissões e configurações |
 
-As permissões de artigos, categorias, tags, autores e imagens já existem. Falta só a
-de produtos, que entra na E4: o comando lista o que ficou pendente e pode ser
-executado de novo a cada etapa.
+Todas as permissões do MVP já existem; o comando continua sendo idempotente e pode
+ser executado de novo a cada etapa. Produtos e marketplaces são do Administrador:
+redatores e editores apenas consultam os produtos, para inserir a referência no
+artigo.
 
 Além das permissões padrão do Django, os artigos têm três próprias: `publish_article`
 (aprovar, devolver, agendar, publicar e arquivar), `feature_article` (destaques) e
@@ -159,9 +165,11 @@ tags/             tags
 authors/          autores dos artigos
 images/           biblioteca de imagens
 articles/         artigos, fontes, fluxo editorial, histórico e páginas públicas
+marketplaces/     marketplaces de destino dos links de produtos
+products/         produtos divulgados e a ligação com os artigos
 pages/            páginas institucionais e configurações gerais do site
 contacts/         formulário de contato e mensagens recebidas
-analytics/        visualizações por artigo e por dia
+analytics/        visualizações por artigo e dia, cliques em produtos e relatórios
 services/         comunicação com serviços externos (aviso por e-mail)
 docs/adr/         decisões técnicas registradas
 contexto/         PRD e documentos de origem
@@ -220,6 +228,30 @@ O compartilhamento (WhatsApp, Facebook, X e copiar link) não usa script de terc
 As visualizações são contadas por artigo e por dia, sem gravar IP: repetições do mesmo
 leitor em 30 minutos contam uma vez, e robôs e usuários internos não contam.
 
+## Links de produtos
+
+O blog não vende nada: os produtos levam ao marketplace, e a compra acontece lá.
+
+- **Cadastro em um lugar só.** O marketplace guarda o modo de link e se pode exibir
+  preço; o produto guarda nome, descrição, imagem, endereços, texto do botão e
+  situação. O artigo nunca guarda o link de afiliado, só a referência ao produto:
+  trocar o link no cadastro atualiza todos os artigos (RN-015).
+- **No texto.** Escreva `[[produto:referencia]]` no conteúdo do artigo, no lugar onde
+  o card deve aparecer. A referência pronta para copiar fica na lista de produtos.
+  Produtos escolhidos no campo "Produtos no bloco final" aparecem depois do texto.
+- **Fora do ar.** Desativar o produto, ou o marketplace, faz o card sumir de todos os
+  artigos sem deixar espaço vazio nem link quebrado (RN-016).
+- **Avisos.** O aviso de link comercial aparece antes do primeiro produto e em cada
+  card; todo link sai com `rel="sponsored nofollow noopener"`.
+- **Preço.** Opcional, e só aparece se o marketplace permitir e a última verificação
+  tiver até 7 dias, sempre com a ressalva de que pode ter mudado (RN-019).
+- **Cliques.** Com link direto, a página avisa o servidor em paralelo; com
+  redirecionamento, o clique passa por `/ir/<referencia>/`. Nos dois casos o leitor
+  chega ao marketplace mesmo se o registro falhar, e nada identifica quem clicou.
+- **Relatório.** `/painel/relatorios/cliques/` filtra por produto, artigo e período e
+  exporta CSV. Clique não é venda nem comissão: as vendas são conferidas na conta de
+  cada marketplace (RN-020).
+
 ## SEO
 
 - **Título e descrição** de cada página saem dos campos de SEO; quando estão vazios,
@@ -263,6 +295,9 @@ Concluídas:
   páginas de erro, configurações gerais e contagem de visualizações.
 - **E3. SEO** — metadados automáticos, canônica, Open Graph, dados estruturados,
   sitemap, `robots.txt` e redirecionamentos 301.
+- **E4. Links de produtos** — marketplaces, produtos, cards no artigo, avisos
+  comerciais, registro de cliques, relatório com CSV e tela inicial do painel com
+  dados reais.
 
-A próxima é a E4 (links de produtos: marketplaces, produtos, cards, avisos, cliques,
-relatório e tela inicial do painel). O plano completo está na seção 12 do PRD.
+A próxima é a E5 (homologação local: segurança, acessibilidade, desempenho e textos).
+O plano completo está na seção 12 do PRD.

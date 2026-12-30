@@ -42,9 +42,19 @@
     <a href="{% url 'contact_message_list' %}">Mensagens</a>
   {% endif %}
 
+  {% if perms.products.view_product %}
+    <a href="{% url 'product_list' %}">Produtos</a>
+  {% endif %}
+
+  {% if perms.marketplaces.view_marketplace %}
+    <a href="{% url 'marketplace_list' %}">Marketplaces</a>
+  {% endif %}
+
+  {% if perms.analytics.view_productclick %}
+    <a href="{% url 'click_report' %}">Relatório de cliques</a>
+  {% endif %}
+
   {% if request.user.is_administrator %}
-    <a href="#">Produtos</a>
-    <a href="#">Relatórios</a>
     <a href="{% url 'site_setting' %}">Configurações</a>
     <a href="{% url 'admin:index' %}">Usuários e grupos</a>
   {% endif %}

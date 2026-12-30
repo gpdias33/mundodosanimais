@@ -1,0 +1,83 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Relatório de cliques{% endblock %}
+
+{% block content %}
+  <div class="alert alert-info" role="alert">
+    Clique não é venda nem comissão. Vendas e comissões são conferidas na sua conta em
+    cada marketplace (RN-020).
+  </div>
+
+  <form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-12 col-md-auto">
+      <label class="form-label" for="de">De</label>
+      <input type="date" id="de" name="de" value="{{ filters.start }}" class="form-control">
+    </div>
+    <div class="col-12 col-md-auto">
+      <label class="form-label" for="ate">Até</label>
+      <input type="date" id="ate" name="ate" value="{{ filters.end }}" class="form-control">
+    </div>
+    <div class="col-12 col-md-auto">
+      <label class="form-label" for="produto">Produto</label>
+      <select id="produto" name="produto" class="form-select">
+        <option value="">Todos</option>
+        {% for product in products %}
+          <option value="{{ product.pk }}" {% if filters.product == product.pk|stringformat:'s' %}selected{% endif %}>
+            {{ product.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-auto">
+      <label class="form-label" for="artigo">Artigo</label>
+      <select id="artigo" name="artigo" class="form-select">
+        <option value="">Todos</option>
+        {% for article in articles %}
+          <option value="{{ article.pk }}" {% if filters.article == article.pk|stringformat:'s' %}selected{% endif %}>
+            {{ article.title|truncatechars:40 }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-auto d-flex gap-2">
+      <button type="submit" class="btn-theme">Filtrar</button>
+      <a href="?{{ query_string }}&amp;formato=csv" class="btn btn-outline-secondary">Exportar CSV</a>
+    </div>
+  </form>
+
+  <p class="panel-indicator__hint">
+    {{ total_clicks }} clique{{ total_clicks|pluralize }} de
+    {{ filters.start }} a {{ filters.end }}.
+  </p>
+
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Produto</th>
+            <th scope="col">Artigo de origem</th>
+            <th scope="col">Cliques</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td><a href="{% url 'product_detail' row.product__id %}">{{ row.product__name }}</a></td>
+              <td>
+                {% if row.article__id %}
+                  <a href="{% url 'article_detail' row.article__id %}">{{ row.article__title }}</a>
+                {% else %}
+                  <span class="text-muted">sem artigo de origem</span>
+                {% endif %}
+              </td>
+              <td>{{ row.total }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhum clique no período escolhido.' %}
+  {% endif %}
+{% endblock %}

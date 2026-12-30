@@ -1,0 +1,51 @@
+{% comment %}
+  Card de produto (RF-029, RF-030). O aviso de link comercial aparece antes do
+  primeiro card do artigo e dentro de cada card. O link leva ao marketplace; com link
+  direto, o clique é avisado em paralelo pelo JS (RN-018), e o `rel` segue o RN-017.
+{% endcomment %}
+{% if show_notice %}
+  <aside class="commercial-notice" role="note">
+    <p class="mb-0">{{ disclosure }}</p>
+  </aside>
+{% endif %}
+
+<aside class="product-card" aria-label="Produto recomendado">
+  <p class="product-card__label">Produto recomendado</p>
+
+  <div class="product-card__content">
+    {% if product.image %}
+      <img class="product-card__image" src="{{ product.image.file.url }}"
+           alt="{{ product.image.alt_text }}" width="160" height="160" loading="lazy">
+    {% endif %}
+
+    <div class="product-card__body">
+      <h3 class="product-card__title">{{ product.name }}</h3>
+
+      {% if product.description %}
+        <p class="product-card__description">{{ product.description }}</p>
+      {% endif %}
+
+      {% if product.shows_price %}
+        <p class="product-card__price">
+          {{ product.currency }} {{ product.price }}
+          <span class="product-card__price-note">
+            preço verificado em {{ product.price_checked_at|date:'d/m/Y' }}; pode ter mudado
+          </span>
+        </p>
+      {% endif %}
+
+      <a class="btn-theme product-card__button"
+         href="{{ link }}"
+         rel="sponsored nofollow noopener"
+         target="_blank"
+         data-product-click="{{ product.slug }}"
+         data-article="{{ article.pk|default:'' }}">
+        {{ product.button_label }}
+      </a>
+
+      <p class="product-card__disclosure">
+        {{ disclosure }} Vendido por {{ product.marketplace.name }}.
+      </p>
+    </div>
+  </div>
+</aside>

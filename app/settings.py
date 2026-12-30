@@ -111,6 +111,8 @@ LOCAL_APPS = [
     'articles',
     'pages',
     'contacts',
+    'marketplaces',
+    'products',
     'analytics',
 ]
 

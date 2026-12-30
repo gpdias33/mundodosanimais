@@ -18,4 +18,75 @@
   {% else %}
     {% include 'components/_empty_state.html' with empty_message='Os indicadores do seu perfil aparecem aqui conforme as próximas etapas entram.' %}
   {% endif %}
+
+  <div class="row g-4 mt-1">
+    <div class="col-12 col-xl-4">
+      <section class="panel-indicator h-100">
+        <h2 class="h5">Próximas publicações</h2>
+        {% if scheduled %}
+          <ul class="list-unstyled mb-0">
+            {% for article in scheduled %}
+              <li class="mb-2">
+                <a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a><br>
+                <span class="panel-indicator__hint">
+                  {{ article.publish_at|date:'d/m/Y H:i' }}
+                  {% if article.author %}· {{ article.author.name }}{% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="panel-indicator__hint mb-0">
+            Nada agendado. Agende um artigo pronto na tela dele.
+          </p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <section class="panel-indicator h-100">
+        <h2 class="h5">Mais lidos</h2>
+        {% if popular %}
+          <ol class="mb-0 ps-3">
+            {% for article in popular %}
+              <li class="mb-2">
+                <a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a>
+                <span class="panel-indicator__hint">· {{ article.views }} visualizações</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="panel-indicator__hint mb-0">
+            Sem visualizações ainda. Elas começam quando o primeiro artigo fica público.
+          </p>
+        {% endif %}
+      </section>
+    </div>
+
+    {% if perms.analytics.view_productclick %}
+      <div class="col-12 col-xl-4">
+        <section class="panel-indicator h-100">
+          <h2 class="h5">Produtos com mais cliques</h2>
+          {% if clicked %}
+            <ol class="mb-0 ps-3">
+              {% for row in clicked %}
+                <li class="mb-2">
+                  <a href="{% url 'product_detail' row.product__id %}">{{ row.product__name }}</a>
+                  <span class="panel-indicator__hint">· {{ row.total }} cliques</span>
+                </li>
+              {% endfor %}
+            </ol>
+            <a href="{% url 'click_report' %}" class="btn btn-outline-secondary mt-3">
+              Ver o relatório
+            </a>
+          {% else %}
+            <p class="panel-indicator__hint mb-0">
+              Nenhum clique nos últimos 30 dias. Insira um produto em um artigo publicado
+              para começar a medir.
+            </p>
+          {% endif %}
+        </section>
+      </div>
+    {% endif %}
+  </div>
 {% endblock %}

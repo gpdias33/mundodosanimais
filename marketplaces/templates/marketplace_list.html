@@ -1,0 +1,52 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Marketplaces{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <p class="panel-indicator__hint mb-0">
+      Cada marketplace tem as próprias regras de link e de preço (RN-018, RN-019).
+    </p>
+    {% if perms.marketplaces.add_marketplace %}
+      <a href="{% url 'marketplace_create' %}" class="btn-theme">Novo marketplace</a>
+    {% endif %}
+  </div>
+
+  {% if marketplaces %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Modo de link</th>
+            <th scope="col">Exibe preço</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Produtos</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in marketplaces %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ item.get_link_mode_display }}</td>
+              <td>{% if item.allows_price %}Sim{% else %}Não{% endif %}</td>
+              <td>{% if item.is_active %}Ativo{% else %}<span class="text-muted">Inativo</span>{% endif %}</td>
+              <td>{{ item.total_products }}</td>
+              <td class="text-end">
+                {% if perms.marketplaces.change_marketplace %}
+                  <a href="{% url 'marketplace_update' item.pk %}">Editar</a>
+                {% endif %}
+                {% if perms.marketplaces.delete_marketplace %}
+                  <a href="{% url 'marketplace_delete' item.pk %}" class="ms-3">Excluir</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhum marketplace cadastrado. Comece por aquele em que você já é afiliado.' %}
+  {% endif %}
+{% endblock %}

@@ -7,6 +7,7 @@ from app.html import sanitize_body, sanitize_text
 from authors.models import Author
 from categories.models import Category
 from images.models import MediaImage
+from products.models import Placement, Product
 
 from .models import Article, ArticleSource, Status
 
@@ -19,6 +20,17 @@ class ArticleForm(forms.ModelForm):
     Um rascunho pode ser salvo só com o título (US-005). O que falta para publicar é
     cobrado na hora da transição, não aqui.
     """
+
+    end_products = forms.ModelMultipleChoiceField(
+        label='Produtos no bloco final',
+        queryset=Product.objects.none(),
+        required=False,
+        widget=forms.SelectMultiple(attrs={'class': 'form-select', 'size': 6}),
+        help_text=(
+            'Aparecem depois do texto. Para inserir um produto no meio do texto, '
+            'escreva [[produto:referencia]] no conteúdo (RF-029).'
+        ),
+    )
 
     class Meta:
         model = Article
@@ -75,6 +87,15 @@ class ArticleForm(forms.ModelForm):
         for name, field in self.fields.items():
             if name != 'title':
                 field.required = False
+
+        self.fields['end_products'].queryset = Product.objects.active().select_related(
+            'marketplace'
+        )
+        if self.instance.pk:
+            self.initial['end_products'] = [
+                item.product_id
+                for item in self.instance.article_products.filter(placement=Placement.AT_END)
+            ]
 
         # Destaque é decisão do editor (RF-022).
         if user is not None and not user.has_perm(FEATURE_PERMISSION):

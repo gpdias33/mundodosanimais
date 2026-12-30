@@ -15,6 +15,7 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from app.mixins import PanelFormMixin, PanelViewMixin, SearchableListMixin
+from products.rendering import sync_article_products
 
 from .forms import ArchiveForm, ArticleForm, ArticleSourceFormSet, TransitionForm
 from .models import Article, Status
@@ -123,7 +124,9 @@ class ArticleCreateView(PanelFormMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        sync_article_products(self.object, form.cleaned_data.get('end_products'))
+        return response
 
     def get_success_url(self):
         return reverse('article_update', args=[self.object.pk])
@@ -179,6 +182,8 @@ class ArticleUpdateView(ArticleScopeMixin, PanelFormMixin, UpdateView):
         sources.instance = self.object
         sources.save()
         self.object.record_slug_change(self.request.user, self.old_slug)
+        # Mantém `ArticleProduct` igual ao que o artigo usa (RF-029).
+        sync_article_products(self.object, form.cleaned_data.get('end_products'))
         return response
 
     def get_success_url(self):

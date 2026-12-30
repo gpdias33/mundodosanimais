@@ -79,9 +79,19 @@
 
             {% comment %}
               `safe` é aceitável porque o corpo passa pelo saneamento por lista de
-              permissões ao ser gravado (app/html.py, RF-014).
+              permissões ao ser gravado (app/html.py, RF-014). As marcações de produto
+              já viraram card em `body_html` (RF-029).
             {% endcomment %}
-            <div class="article-body reading-column">{{ article.body|safe }}</div>
+            <div class="article-body reading-column">{{ body_html }}</div>
+
+            {% if end_product_cards %}
+              <section class="product-block">
+                <h2 class="h5">Produtos citados</h2>
+                {% for card in end_product_cards %}
+                  {% include 'components/_product_card.html' with product=card.product link=card.link disclosure=card.disclosure show_notice=card.show_notice article=article %}
+                {% endfor %}
+              </section>
+            {% endif %}
 
             {% if tags %}
               <nav class="article-tags" aria-label="Tags do artigo">
@@ -152,4 +162,10 @@
 
 {% block extra_js %}
   <script src="{% static 'js/share.js' %}" defer></script>
+  {% comment %}
+    O aviso de clique precisa do token CSRF da página; o formulário oculto abaixo o
+    fornece sem exigir cookie de sessão para o leitor.
+  {% endcomment %}
+  <form id="clique-produto" hidden>{% csrf_token %}</form>
+  <script src="{% static 'js/product-click.js' %}" defer></script>
 {% endblock %}

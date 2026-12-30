@@ -1,0 +1,31 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Excluir produto{% endblock %}
+
+{% block content %}
+  {% with total=product.article_products.count %}
+    {% if total %}
+      <div class="alert alert-warning" role="alert">
+        <p class="mb-0">
+          O produto <strong>{{ product.name }}</strong> aparece em
+          {{ total }} artigo{{ total|pluralize }}. Desative o produto em vez de excluir:
+          o card some sem quebrar o texto (RN-016), e o histórico de cliques fica
+          preservado.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'product_update' product.pk %}" class="btn-theme">Desativar</a>
+        <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-secondary">Voltar</a>
+      </div>
+    {% else %}
+      <p>Excluir o produto <strong>{{ product.name }}</strong>? Ele não está em nenhum artigo.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-danger">Excluir produto</button>
+          <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    {% endif %}
+  {% endwith %}
+{% endblock %}

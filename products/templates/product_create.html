@@ -1,0 +1,13 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Novo produto{% endblock %}
+
+{% block content %}
+  <p class="panel-indicator__hint">
+    O artigo guarda só a referência ao produto. Trocar o link aqui atualiza todos os
+    artigos de uma vez (RN-015).
+  </p>
+
+  {% url 'product_list' as cancel_url %}
+  {% include 'components/_panel_form.html' with submit_label='Criar produto' %}
+{% endblock %}

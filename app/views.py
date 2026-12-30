@@ -79,4 +79,5 @@ class PanelHomeView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['indicators'] = metrics.panel_indicators(self.request.user)
+        context.update(metrics.panel_lists(self.request.user))
         return context

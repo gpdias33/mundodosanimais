@@ -1,0 +1,8 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Novo marketplace{% endblock %}
+
+{% block content %}
+  {% url 'marketplace_list' as cancel_url %}
+  {% include 'components/_panel_form.html' with submit_label='Criar marketplace' %}
+{% endblock %}

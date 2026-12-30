@@ -26,6 +26,9 @@ urlpatterns = [
     path('', include('articles.urls')),
     path('', include('pages.urls')),
     path('', include('contacts.urls')),
+    path('', include('marketplaces.urls')),
+    path('', include('products.urls')),
+    path('', include('analytics.urls')),
 
     # SEO: sitemap em índice, com um arquivo por tipo de conteúdo (RF-036).
     path(

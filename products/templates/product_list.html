@@ -1,0 +1,57 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Produtos{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2" role="search">
+      <input type="search" name="q" value="{{ search_term }}" class="form-control"
+             style="max-width: 18rem" placeholder="Buscar produto" aria-label="Buscar produto">
+      <select name="situacao" class="form-select" style="max-width: 11rem"
+              aria-label="Filtrar por situação">
+        <option value="">Todos</option>
+        <option value="ativos" {% if current_situation == 'ativos' %}selected{% endif %}>Ativos</option>
+        <option value="inativos" {% if current_situation == 'inativos' %}selected{% endif %}>Inativos</option>
+      </select>
+      <button type="submit" class="btn btn-outline-secondary">Filtrar</button>
+    </form>
+    {% if perms.products.add_product %}
+      <a href="{% url 'product_create' %}" class="btn-theme">Novo produto</a>
+    {% endif %}
+  </div>
+
+  {% if products %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Produto</th>
+            <th scope="col">Referência</th>
+            <th scope="col">Marketplace</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Cliques</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+            <tr>
+              <td><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></td>
+              <td><code>[[produto:{{ product.slug }}]]</code></td>
+              <td>{{ product.marketplace.name }}</td>
+              <td>
+                {% if product.is_visible %}Ativo
+                {% else %}<span class="text-muted">Fora do ar</span>{% endif %}
+              </td>
+              <td>{{ product.total_clicks }}</td>
+              <td class="text-end"><a href="{% url 'product_detail' product.pk %}">Abrir</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'components/_pagination.html' %}
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhum produto cadastrado. Cadastre uma vez e use a referência em quantos artigos quiser.' %}
+  {% endif %}
+{% endblock %}
