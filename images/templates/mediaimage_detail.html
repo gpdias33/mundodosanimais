@@ -1,0 +1,35 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Imagem{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <div class="col-12 col-lg-7">
+      <img src="{{ image.file.url }}" alt="{{ image.alt_text }}" class="img-fluid rounded"
+           width="{{ image.width }}" height="{{ image.height }}">
+    </div>
+    <div class="col-12 col-lg-5">
+      <dl class="row">
+        <dt class="col-5">Texto alternativo</dt><dd class="col-7">{{ image.alt_text }}</dd>
+        <dt class="col-5">Legenda</dt><dd class="col-7">{{ image.caption|default:'—' }}</dd>
+        <dt class="col-5">Crédito</dt><dd class="col-7">{{ image.credit|default:'—' }}</dd>
+        <dt class="col-5">Licença</dt><dd class="col-7">{{ image.license|default:'—' }}</dd>
+        <dt class="col-5">Dimensões</dt><dd class="col-7">{{ image.width }} × {{ image.height }} px</dd>
+        <dt class="col-5">Versões</dt><dd class="col-7">{{ image.variants|length }} redimensionada{{ image.variants|length|pluralize }}</dd>
+        <dt class="col-5">Em uso</dt><dd class="col-7">{{ image.usage_count }} registro{{ image.usage_count|pluralize }}</dd>
+        <dt class="col-5">Enviada por</dt><dd class="col-7">{{ image.uploaded_by.name }}</dd>
+        <dt class="col-5">Enviada em</dt><dd class="col-7">{{ image.created_at|date:'d/m/Y H:i' }}</dd>
+      </dl>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if perms.images.change_mediaimage %}
+          <a href="{% url 'image_update' image.pk %}" class="btn-theme">Editar dados</a>
+        {% endif %}
+        {% if perms.images.delete_mediaimage %}
+          <a href="{% url 'image_delete' image.pk %}" class="btn btn-outline-danger">Excluir</a>
+        {% endif %}
+        <a href="{% url 'image_list' %}" class="btn btn-outline-secondary">Voltar</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

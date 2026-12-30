@@ -1,0 +1,13 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Enviar imagem{% endblock %}
+
+{% block content %}
+  <p class="panel-indicator__hint">
+    A imagem é regravada em WebP, sem metadados, com nome gerado pelo sistema e em
+    versões redimensionadas (RF-021, RNF-009).
+  </p>
+
+  {% url 'image_list' as cancel_url %}
+  {% include 'components/_panel_form.html' with submit_label='Enviar' form_enctype='multipart/form-data' %}
+{% endblock %}

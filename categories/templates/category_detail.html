@@ -1,0 +1,36 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+  <dl class="row">
+    <dt class="col-sm-3">Endereço</dt>
+    <dd class="col-sm-9"><code>{{ category.slug }}</code></dd>
+
+    <dt class="col-sm-3">Categoria mãe</dt>
+    <dd class="col-sm-9">{{ category.parent.name|default:'— é principal —' }}</dd>
+
+    <dt class="col-sm-3">Situação</dt>
+    <dd class="col-sm-9">{% if category.is_active %}Ativa{% else %}Desativada{% endif %}</dd>
+
+    <dt class="col-sm-3">Descrição</dt>
+    <dd class="col-sm-9">{{ category.description|default:'—'|linebreaksbr }}</dd>
+
+    <dt class="col-sm-3">Subcategorias</dt>
+    <dd class="col-sm-9">
+      {% for child in category.children.all %}
+        <a href="{% url 'category_detail' child.pk %}">{{ child.name }}</a>{% if not forloop.last %}, {% endif %}
+      {% empty %}—{% endfor %}
+    </dd>
+
+    <dt class="col-sm-3">Artigos</dt>
+    <dd class="col-sm-9">{{ category.articles.count }}</dd>
+  </dl>
+
+  <div class="d-flex flex-wrap gap-2">
+    {% if perms.categories.change_category %}
+      <a href="{% url 'category_update' category.pk %}" class="btn-theme">Editar</a>
+    {% endif %}
+    <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">Voltar</a>
+  </div>
+{% endblock %}

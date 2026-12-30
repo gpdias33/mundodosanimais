@@ -1,0 +1,8 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Editar autor{% endblock %}
+
+{% block content %}
+  {% url 'author_list' as cancel_url %}
+  {% include 'components/_panel_form.html' %}
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Destaques{% endblock %}
+
+{% block content %}
+  <p class="panel-indicator__hint">
+    Menor ordem aparece primeiro na página inicial (RF-022). Só artigos públicos podem
+    ser destacados.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <h2 class="h5">Em destaque</h2>
+    {% if articles %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Artigo</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Ordem</th>
+              <th scope="col">Remover</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for article in articles %}
+              <tr>
+                <td><a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a></td>
+                <td>{{ article.category|default:'—' }}</td>
+                <td>
+                  <label class="visually-hidden" for="ordem-{{ article.pk }}">
+                    Ordem de {{ article.title }}
+                  </label>
+                  <input type="number" min="0" class="form-control" style="max-width: 7rem"
+                         id="ordem-{{ article.pk }}" name="ordem-{{ article.pk }}"
+                         value="{{ article.featured_order|default_if_none:'' }}">
+                </td>
+                <td>
+                  <div class="form-check">
+                    <input type="checkbox" class="form-check-input" name="remover"
+                           value="{{ article.pk }}" id="remover-{{ article.pk }}">
+                    <label class="form-check-label" for="remover-{{ article.pk }}">
+                      <span class="visually-hidden">Remover {{ article.title }} dos destaques</span>
+                    </label>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include 'components/_empty_state.html' with empty_message='Nenhum artigo em destaque. Escolha abaixo.' %}
+    {% endif %}
+
+    <h2 class="h5 mt-5">Artigos públicos disponíveis</h2>
+    {% if candidates %}
+      <div class="row g-2">
+        {% for article in candidates %}
+          <div class="col-12 col-md-6">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" name="destacar"
+                     value="{{ article.pk }}" id="destacar-{{ article.pk }}">
+              <label class="form-check-label" for="destacar-{{ article.pk }}">{{ article.title }}</label>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="panel-indicator__hint">Nenhum artigo público fora dos destaques.</p>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button type="submit" class="btn-theme">Salvar destaques</button>
+      <a href="{% url 'article_list' %}" class="btn btn-outline-secondary">Voltar</a>
+    </div>
+  </form>
+{% endblock %}

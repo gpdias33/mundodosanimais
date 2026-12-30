@@ -11,6 +11,11 @@ urlpatterns = [
     path('', HomeView.as_view(), name='home'),
     path('painel/', PanelHomeView.as_view(), name='panel_home'),
     path('', include('authentication.urls')),
+    path('', include('categories.urls')),
+    path('', include('tags.urls')),
+    path('', include('authors.urls')),
+    path('', include('images.urls')),
+    path('', include('articles.urls')),
     path('django-admin/', admin.site.urls),
 ]
 

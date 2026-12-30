@@ -1,0 +1,70 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Editar artigo{% endblock %}
+
+{% block content %}
+  {% if article.last_return_comment %}
+    <div class="alert alert-warning" role="alert">
+      <strong>Devolvido pelo editor:</strong> {{ article.last_return_comment }}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'components/_form_fields.html' %}
+
+    <h2 class="h5 mt-5">Fontes</h2>
+    <p class="panel-indicator__hint">
+      Artigo de tema sensível só é publicado com ao menos uma fonte e um revisor
+      identificado (RN-006).
+    </p>
+
+    {{ sources.management_form }}
+    {% if sources.non_form_errors %}
+      <div class="alert alert-danger" role="alert">
+        {% for error in sources.non_form_errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% for source in sources %}
+      <fieldset class="border rounded p-3 mb-3">
+        <legend class="h6">Fonte {{ forloop.counter }}</legend>
+        {% for hidden in source.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="{{ source.title.id_for_label }}">Título</label>
+            {{ source.title }}
+            {% for error in source.title.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="{{ source.url.id_for_label }}">Endereço</label>
+            {{ source.url }}
+            {% for error in source.url.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="{{ source.publisher.id_for_label }}">Publicado por</label>
+            {{ source.publisher }}
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="{{ source.accessed_at.id_for_label }}">Consultada em</label>
+            {{ source.accessed_at }}
+          </div>
+          {% if source.instance.pk %}
+            <div class="col-12 col-md-2 d-flex align-items-end">
+              <div class="form-check">
+                {{ source.DELETE }}
+                <label class="form-check-label" for="{{ source.DELETE.id_for_label }}">Remover</label>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </fieldset>
+    {% endfor %}
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button type="submit" class="btn-theme">Salvar</button>
+      <a href="{% url 'article_detail' article.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+      <a href="{% url 'article_preview' article.pk %}" class="btn btn-outline-secondary">Pré-visualizar</a>
+    </div>
+  </form>
+{% endblock %}

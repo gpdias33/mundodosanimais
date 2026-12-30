@@ -1,0 +1,142 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <div class="col-12 col-xl-7">
+      <p>
+        <span class="badge text-bg-primary">{{ article.get_status_display }}</span>
+        {% if article.is_sensitive %}<span class="badge text-bg-warning">Tema sensível</span>{% endif %}
+        {% if article.is_featured %}<span class="badge text-bg-secondary">Destaque</span>{% endif %}
+        {% if article.is_public %}<span class="badge text-bg-success">Público agora</span>{% endif %}
+      </p>
+
+      <dl class="row">
+        <dt class="col-sm-4">Endereço</dt>
+        <dd class="col-sm-8"><code>{{ article.slug }}</code></dd>
+
+        <dt class="col-sm-4">Categoria</dt>
+        <dd class="col-sm-8">{{ article.category|default:'—' }}</dd>
+
+        <dt class="col-sm-4">Autor</dt>
+        <dd class="col-sm-8">{{ article.author.name|default:'—' }}</dd>
+
+        <dt class="col-sm-4">Tags</dt>
+        <dd class="col-sm-8">
+          {% for tag in article.tags.all %}{{ tag.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+        </dd>
+
+        <dt class="col-sm-4">Publicação</dt>
+        <dd class="col-sm-8">{{ article.publish_at|date:'d/m/Y H:i'|default:'—' }}</dd>
+
+        <dt class="col-sm-4">Revisão relevante</dt>
+        <dd class="col-sm-8">{{ article.content_updated_at|date:'d/m/Y H:i'|default:'—' }}</dd>
+
+        <dt class="col-sm-4">Criado por</dt>
+        <dd class="col-sm-8">{{ article.created_by.name }}</dd>
+
+        {% if article.replacement %}
+          <dt class="col-sm-4">Substituto</dt>
+          <dd class="col-sm-8">
+            <a href="{% url 'article_detail' article.replacement.pk %}">{{ article.replacement.title }}</a>
+          </dd>
+        {% endif %}
+      </dl>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if can_edit %}
+          <a href="{% url 'article_update' article.pk %}" class="btn-theme">Editar</a>
+        {% endif %}
+        <a href="{% url 'article_preview' article.pk %}" class="btn btn-outline-secondary">Pré-visualizar</a>
+        <a href="{% url 'article_list' %}" class="btn btn-outline-secondary">Voltar</a>
+      </div>
+
+      {% if article.last_return_comment %}
+        <div class="alert alert-warning mt-4" role="alert">
+          <strong>Devolvido pelo editor:</strong> {{ article.last_return_comment }}
+        </div>
+      {% endif %}
+
+      {% if sources %}
+        <h2 class="h5 mt-5">Fontes</h2>
+        <ul>
+          {% for source in sources %}
+            <li>
+              {% if source.url %}<a href="{{ source.url }}" rel="noopener noreferrer">{{ source.title }}</a>
+              {% else %}{{ source.title }}{% endif %}
+              {% if source.publisher %}— {{ source.publisher }}{% endif %}
+              {% if source.accessed_at %}(consultada em {{ source.accessed_at|date:'d/m/Y' }}){% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <section class="panel-indicator">
+        <h2 class="h5">Situação</h2>
+
+        {% if missing %}
+          <div class="alert alert-warning" role="alert">
+            <p class="mb-1">Falta preencher para publicar ou agendar (RN-005, RN-006):</p>
+            <ul class="mb-0">
+              {% for item in missing %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+          </div>
+        {% else %}
+          <p class="text-success">Nada pendente: o artigo pode ser agendado ou publicado.</p>
+        {% endif %}
+
+        {% if transitions %}
+          <form method="post" action="{% url 'article_transition' article.pk %}" novalidate>
+            {% csrf_token %}
+            {% include 'components/_form_fields.html' with form=transition_form %}
+            <button type="submit" class="btn-theme">Aplicar mudança</button>
+          </form>
+        {% else %}
+          <p class="panel-indicator__hint mb-0">
+            Nenhuma mudança de situação disponível para o seu perfil agora.
+          </p>
+        {% endif %}
+      </section>
+
+      {% if archive_form %}
+        <section class="panel-indicator mt-4">
+          <h2 class="h5">Arquivar</h2>
+          <p class="panel-indicator__hint">
+            Artigos não são excluídos, apenas arquivados (RN-009). Sem substituto, a URL
+            responde 410; com substituto, redireciona (RN-008).
+          </p>
+          <form method="post" action="{% url 'article_archive' article.pk %}" novalidate>
+            {% csrf_token %}
+            {% include 'components/_form_fields.html' with form=archive_form %}
+            <button type="submit" class="btn btn-outline-danger">Arquivar artigo</button>
+          </form>
+        </section>
+      {% endif %}
+
+      <section class="mt-4">
+        <h2 class="h5">Histórico</h2>
+        {% if events %}
+          <ul class="list-unstyled">
+            {% for event in events %}
+              <li class="mb-2">
+                <span class="panel-indicator__hint">{{ event.created_at|date:'d/m/Y H:i' }}</span><br>
+                {% if event.is_slug_change %}
+                  Endereço alterado de <code>{{ event.old_slug }}</code> para <code>{{ event.new_slug }}</code>
+                {% else %}
+                  {{ event.get_from_status_display }} → <strong>{{ event.get_to_status_display }}</strong>
+                {% endif %}
+                por {{ event.user.name }}
+                {% if event.comment %}<br><em>{{ event.comment }}</em>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="panel-indicator__hint mb-0">Nenhuma mudança registrada ainda.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% endblock %}

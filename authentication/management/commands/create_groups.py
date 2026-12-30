@@ -17,6 +17,7 @@ WRITER_PERMISSIONS = [
     'articles.add_article',
     'articles.change_article',
     'articles.view_article',
+    'articles.preview_article',
     'images.add_mediaimage',
     'images.view_mediaimage',
     'categories.view_category',
@@ -26,7 +27,8 @@ WRITER_PERMISSIONS = [
 ]
 
 EDITOR_PERMISSIONS = WRITER_PERMISSIONS + [
-    'articles.delete_article',
+    'articles.publish_article',
+    'articles.feature_article',
     'images.change_mediaimage',
     'images.delete_mediaimage',
     'categories.add_category',

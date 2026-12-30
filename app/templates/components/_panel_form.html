@@ -1,0 +1,10 @@
+{# Esqueleto das telas de cadastro e edição do painel. #}
+<form method="post" novalidate {% if form_enctype %}enctype="{{ form_enctype }}"{% endif %}>
+  {% csrf_token %}
+  {% include 'components/_form_fields.html' %}
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="submit" class="btn-theme">{{ submit_label|default:'Salvar' }}</button>
+    <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>

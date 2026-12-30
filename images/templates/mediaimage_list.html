@@ -1,0 +1,34 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Imagens{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <form method="get" class="d-flex gap-2" role="search">
+      <input type="search" name="q" value="{{ search_term }}" class="form-control"
+             placeholder="Buscar por texto alternativo ou crédito" aria-label="Buscar imagem">
+      <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+    </form>
+    {% if perms.images.add_mediaimage %}
+      <a href="{% url 'image_create' %}" class="btn-theme">Enviar imagem</a>
+    {% endif %}
+  </div>
+
+  {% if images %}
+    <div class="row g-3">
+      {% for image in images %}
+        <div class="col-6 col-md-4 col-xl-3">
+          <a href="{% url 'image_detail' image.pk %}" class="d-block">
+            <img src="{{ image.file.url }}" alt="{{ image.alt_text }}"
+                 width="{{ image.width }}" height="{{ image.height }}"
+                 loading="lazy" class="img-fluid rounded">
+          </a>
+          <p class="panel-indicator__hint mt-2 mb-0">{{ image.alt_text|truncatechars:60 }}</p>
+        </div>
+      {% endfor %}
+    </div>
+    {% include 'components/_pagination.html' %}
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhuma imagem na biblioteca. Envie JPEG, PNG ou WebP de até 5 MB.' %}
+  {% endif %}
+{% endblock %}

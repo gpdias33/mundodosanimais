@@ -1,0 +1,46 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Tags{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <form method="get" class="d-flex gap-2" role="search">
+      <input type="search" name="q" value="{{ search_term }}" class="form-control"
+             placeholder="Buscar tag" aria-label="Buscar tag">
+      <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+    </form>
+    {% if perms.tags.add_tag %}
+      <a href="{% url 'tag_create' %}" class="btn-theme">Nova tag</a>
+    {% endif %}
+  </div>
+
+  {% if tags %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th scope="col">Nome</th><th scope="col">Endereço</th><th scope="col">Artigos</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr>
+        </thead>
+        <tbody>
+          {% for tag in tags %}
+            <tr>
+              <td>{{ tag.name }}</td>
+              <td><code>{{ tag.slug }}</code></td>
+              <td>{{ tag.total }}</td>
+              <td class="text-end">
+                {% if perms.tags.change_tag %}
+                  <a href="{% url 'tag_update' tag.pk %}">Editar</a>
+                {% endif %}
+                {% if perms.tags.delete_tag %}
+                  <a href="{% url 'tag_delete' tag.pk %}" class="ms-3">Excluir</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'components/_pagination.html' %}
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhuma tag encontrada. As tags agrupam artigos por assunto.' %}
+  {% endif %}
+{% endblock %}

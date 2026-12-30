@@ -1,0 +1,60 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Categorias{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <form method="get" class="d-flex gap-2" role="search">
+      <input type="search" name="q" value="{{ search_term }}" class="form-control"
+             placeholder="Buscar categoria" aria-label="Buscar categoria">
+      <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+    </form>
+    {% if perms.categories.add_category %}
+      <a href="{% url 'category_create' %}" class="btn-theme">Nova categoria</a>
+    {% endif %}
+  </div>
+
+  {% if categories %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Nível</th>
+            <th scope="col">Ordem</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Artigos</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for category in categories %}
+            <tr>
+              <td>
+                {% if category.parent %}<span aria-hidden="true">↳</span> {% endif %}
+                <a href="{% url 'category_detail' category.pk %}">{{ category.name }}</a>
+                {% if category.parent %}<span class="visually-hidden">(em {{ category.parent.name }})</span>{% endif %}
+              </td>
+              <td>{{ category.level }}</td>
+              <td>{{ category.order }}</td>
+              <td>
+                {% if category.is_active %}Ativa{% else %}<span class="text-muted">Desativada</span>{% endif %}
+              </td>
+              <td>{{ category.total }}</td>
+              <td class="text-end">
+                {% if perms.categories.change_category %}
+                  <a href="{% url 'category_update' category.pk %}">Editar</a>
+                {% endif %}
+                {% if perms.categories.delete_category %}
+                  <a href="{% url 'category_delete' category.pk %}" class="ms-3">Excluir</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhuma categoria por aqui. Comece com Cães, Gatos, Cavalos, Peixes e Galinhas.' %}
+  {% endif %}
+{% endblock %}

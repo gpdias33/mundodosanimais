@@ -1,0 +1,81 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Artigos{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2" role="search">
+      <input type="search" name="q" value="{{ search_term }}" class="form-control" style="max-width: 16rem"
+             placeholder="Buscar no título ou no texto" aria-label="Buscar artigo">
+
+      <select name="status" class="form-select" style="max-width: 11rem" aria-label="Filtrar por situação">
+        <option value="">Todas as situações</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="categoria" class="form-select" style="max-width: 14rem" aria-label="Filtrar por categoria">
+        <option value="">Todas as categorias</option>
+        {% for category in categories %}
+          <option value="{{ category.pk }}" {% if current_category == category.pk|stringformat:'s' %}selected{% endif %}>
+            {{ category }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-outline-secondary">Filtrar</button>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% if perms.articles.feature_article %}
+        <a href="{% url 'article_featured' %}" class="btn btn-outline-secondary">Destaques</a>
+      {% endif %}
+      {% if perms.articles.add_article %}
+        <a href="{% url 'article_create' %}" class="btn-theme">Novo artigo</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if articles %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Título</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Autor</th>
+            <th scope="col">Publicação</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for article in articles %}
+            <tr>
+              <td>
+                <a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a>
+                {% if article.is_sensitive %}
+                  <span class="badge text-bg-warning ms-2">Tema sensível</span>
+                {% endif %}
+                {% if article.is_featured %}
+                  <span class="badge text-bg-secondary ms-2">Destaque</span>
+                {% endif %}
+              </td>
+              <td>{{ article.get_status_display }}</td>
+              <td>{{ article.category|default:'—' }}</td>
+              <td>{{ article.author.name|default:'—' }}</td>
+              <td>{{ article.publish_at|date:'d/m/Y H:i'|default:'—' }}</td>
+              <td class="text-end">
+                <a href="{% url 'article_detail' article.pk %}">Abrir</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'components/_pagination.html' %}
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhum artigo com esses filtros. Um rascunho pode ser salvo só com o título.' %}
+  {% endif %}
+{% endblock %}

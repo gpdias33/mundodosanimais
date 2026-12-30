@@ -1,0 +1,11 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Editar imagem{% endblock %}
+
+{% block content %}
+  <img src="{{ image.file.url }}" alt="{{ image.alt_text }}" class="img-fluid rounded mb-4"
+       width="{{ image.width }}" height="{{ image.height }}" style="max-width: 320px">
+
+  {% url 'image_detail' image.pk as cancel_url %}
+  {% include 'components/_panel_form.html' %}
+{% endblock %}

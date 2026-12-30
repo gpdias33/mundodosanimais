@@ -10,14 +10,22 @@
     Início
   </a>
 
-  {% if perms.articles %}
-    <a href="#">Artigos</a>
+  {% if perms.articles.view_article %}
+    <a href="{% url 'article_list' %}">Artigos</a>
+  {% endif %}
+
+  {% if perms.articles.feature_article %}
+    <a href="{% url 'article_featured' %}">Destaques</a>
+  {% endif %}
+
+  {% if perms.images.view_mediaimage %}
+    <a href="{% url 'image_list' %}">Imagens</a>
   {% endif %}
 
   {% if request.user.is_editor %}
-    <a href="#">Categorias</a>
-    <a href="#">Tags</a>
-    <a href="#">Autores</a>
+    <a href="{% url 'category_list' %}">Categorias</a>
+    <a href="{% url 'tag_list' %}">Tags</a>
+    <a href="{% url 'author_list' %}">Autores</a>
   {% endif %}
 
   {% if request.user.is_administrator %}

@@ -1,0 +1,66 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Pré-visualização{% endblock %}
+
+{% block content %}
+  <div class="alert alert-info" role="alert">
+    Esta é a pré-visualização, visível apenas no painel (RF-017). O artigo está em
+    <strong>{{ article.get_status_display }}</strong>.
+  </div>
+
+  <article class="article-preview">
+    {% if article.cover %}
+      <img src="{{ article.cover.file.url }}" alt="{{ article.cover.alt_text }}"
+           class="img-fluid rounded mb-4"
+           width="{{ article.cover.width }}" height="{{ article.cover.height }}">
+      {% if article.cover.caption %}
+        <p class="panel-indicator__hint">{{ article.cover.caption }}
+          {% if article.cover.credit %}— {{ article.cover.credit }}{% endif %}
+        </p>
+      {% endif %}
+    {% endif %}
+
+    <h2>{{ article.title }}</h2>
+
+    <p class="panel-indicator__hint">
+      Por {{ article.author.name|default:'autor não definido' }}
+      {% if article.publish_at %}· {{ article.publish_at|date:'d/m/Y' }}{% endif %}
+      {% if article.content_updated_at %}· atualizado em {{ article.content_updated_at|date:'d/m/Y' }}{% endif %}
+      {% if article.category %}· {{ article.category }}{% endif %}
+    </p>
+
+    {% if article.summary %}<p class="lead">{{ article.summary }}</p>{% endif %}
+
+    {% if article.is_sensitive %}
+      <div class="alert alert-warning" role="alert">
+        <p class="mb-0">
+          Conteúdo informativo, revisado por
+          {{ article.reviewer_name|default:'revisor não definido' }}{% if article.reviewer_credentials %},
+          {{ article.reviewer_credentials }}{% endif %}. Em caso de dúvida sobre o seu animal,
+          procure um médico-veterinário ou profissional habilitado (RN-006).
+        </p>
+      </div>
+    {% endif %}
+
+    {# `safe` só é aceitável porque o corpo passa pelo saneamento por lista de
+       permissões ao ser gravado (app/html.py, RF-014). #}
+    <div class="article-body">{{ article.body|safe }}</div>
+
+    {% if sources %}
+      <h3 class="h5 mt-5">Fontes</h3>
+      <ul>
+        {% for source in sources %}
+          <li>
+            {% if source.url %}<a href="{{ source.url }}" rel="noopener noreferrer">{{ source.title }}</a>
+            {% else %}{{ source.title }}{% endif %}
+            {% if source.publisher %}— {{ source.publisher }}{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </article>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="{% url 'article_detail' article.pk %}" class="btn btn-outline-secondary">Voltar ao artigo</a>
+  </div>
+{% endblock %}

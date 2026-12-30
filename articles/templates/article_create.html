@@ -1,0 +1,13 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Novo artigo{% endblock %}
+
+{% block content %}
+  <p class="panel-indicator__hint">
+    Só o título é obrigatório para salvar o rascunho. As fontes e o que falta para
+    publicar aparecem na tela do artigo.
+  </p>
+
+  {% url 'article_list' as cancel_url %}
+  {% include 'components/_panel_form.html' with submit_label='Salvar rascunho' %}
+{% endblock %}

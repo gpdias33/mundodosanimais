@@ -1,0 +1,8 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Nova tag{% endblock %}
+
+{% block content %}
+  {% url 'tag_list' as cancel_url %}
+  {% include 'components/_panel_form.html' with submit_label='Criar tag' %}
+{% endblock %}
