@@ -4,9 +4,9 @@
 
 {% block content %}
   <form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search">
-    <input type="search" name="q" value="{{ search_term }}" class="form-control" style="max-width: 18rem"
+    <input type="search" name="q" value="{{ search_term }}" class="form-control field-sm"
            placeholder="Buscar por nome, e-mail ou texto" aria-label="Buscar mensagem">
-    <select name="status" class="form-select" style="max-width: 12rem" aria-label="Filtrar por situação">
+    <select name="status" class="form-select field-xs" aria-label="Filtrar por situação">
       <option value="">Todas as situações</option>
       {% for value, label in statuses %}
         <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>

@@ -919,3 +919,79 @@ a:hover {
 .page-header + .section-padding {
   padding-top: 2.5rem;
 }
+
+/* ---------- Larguras de campo (no lugar de estilo inline, por causa da CSP) ---------- */
+
+.field-xs { max-width: 11rem; }
+.field-sm { max-width: 18rem; }
+.field-md { max-width: 22rem; }
+
+.preview-thumb {
+  max-width: 20rem;
+  height: auto;
+}
+
+/* ---------- Alvo de toque mínimo de 24 px (WCAG 2.2 AA, 2.5.8) ---------- */
+
+.topbar a,
+.site-nav .nav-link,
+.site-footer__links a,
+.breadcrumbs a,
+.article-tags a,
+.category-pill,
+.tag-pill,
+.share__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.topbar__links {
+  gap: 0.75rem;
+}
+
+.topbar__social {
+  gap: 1rem;
+}
+
+.site-nav .nav-link {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.site-footer__links li {
+  margin-bottom: 0.5rem;
+}
+
+.navbar-toggler {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+/* Foco sempre visível, inclusive sobre fundo escuro (WCAG 2.4.11). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Trilha: o item atual precisa do contraste mínimo de 4,5:1 (WCAG 1.4.3). */
+.breadcrumbs .breadcrumb-item.active,
+.breadcrumbs .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--text-secondary);
+}
+
+/* Endereços longos (e-mail, URL) quebram em vez de alargar a página (RNF-005). */
+.site-footer a,
+.topbar__email,
+.article-body a,
+.article-sources a,
+.breadcrumbs,
+dd code {
+  overflow-wrap: anywhere;
+}

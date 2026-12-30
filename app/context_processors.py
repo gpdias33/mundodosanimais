@@ -37,3 +37,8 @@ def site(request):
         # publicada no rodapé.
         'footer_has_contact': any(page.slug == 'contato' for page in footer_pages),
     }
+
+
+def security(request):
+    """Expõe o `nonce` da CSP para os blocos `<script>` da própria página."""
+    return {'csp_nonce': getattr(request, 'csp_nonce', '')}

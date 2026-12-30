@@ -85,12 +85,9 @@ class ArticlePublicDetailView(seo.SeoMixin, DetailView):
         from pages.models import SiteSetting
 
         disclosure = SiteSetting.load().commercial_disclosure
-        context['body_html'] = product_rendering.render_body(article, disclosure)
-        context['end_product_cards'] = product_rendering.end_block_cards(
-            article,
-            disclosure,
-            first_is_new=not product_rendering.has_in_text_products(article),
-        )
+        body_html, end_cards = product_rendering.render_article(article, disclosure)
+        context['body_html'] = body_html
+        context['end_product_cards'] = end_cards
         return context
 
     # ---- SEO (RF-034, RF-035, RF-037)

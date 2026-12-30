@@ -518,7 +518,7 @@ class LayoutTests(PublicTestCase):
     def test_home_opens_with_the_hero(self):
         response = self.client.get(reverse('home'))
         self.assertContains(response, 'hero__title')
-        self.assertContains(response, 'images/hero-animais.png')
+        self.assertContains(response, 'images/hero-animais-1070.webp')
         self.assertContains(response, 'artigos-recentes')
 
     def test_category_strip_uses_the_illustrations(self):

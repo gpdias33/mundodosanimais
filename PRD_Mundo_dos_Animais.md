@@ -668,7 +668,7 @@ As etapas E3 e E4 podem trocar de ordem. Se for preciso lançar antes, a E4 é a
 - [X] E1. Núcleo editorial
 - [X] E2. Portal público
 - [X] E3. SEO
-- [ ] E4. Links de produtos
+- [X] E4. Links de produtos
 - [ ] E5. Homologação local
 - [ ] E6. Containers e publicação
 

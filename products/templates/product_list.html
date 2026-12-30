@@ -5,10 +5,9 @@
 {% block content %}
   <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
     <form method="get" class="d-flex flex-wrap gap-2" role="search">
-      <input type="search" name="q" value="{{ search_term }}" class="form-control"
-             style="max-width: 18rem" placeholder="Buscar produto" aria-label="Buscar produto">
-      <select name="situacao" class="form-select" style="max-width: 11rem"
-              aria-label="Filtrar por situação">
+      <input type="search" name="q" value="{{ search_term }}" class="form-control field-sm"
+             placeholder="Buscar produto" aria-label="Buscar produto">
+      <select name="situacao" class="form-select field-xs" aria-label="Filtrar por situação">
         <option value="">Todos</option>
         <option value="ativos" {% if current_situation == 'ativos' %}selected{% endif %}>Ativos</option>
         <option value="inativos" {% if current_situation == 'inativos' %}selected{% endif %}>Inativos</option>

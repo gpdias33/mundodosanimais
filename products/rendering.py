@@ -93,15 +93,31 @@ def card_html(product, article, disclosure, with_notice=False):
     )
 
 
+def render_article(article, disclosure=''):
+    """Devolve o corpo com os cards e os cards do bloco final (RF-029, RF-030).
+
+    Faz as duas coisas de uma vez para consultar os produtos uma única vez por
+    página (RNF-003).
+    """
+    body, rendered_any = _render_body(article, disclosure)
+    end_cards = end_block_cards(article, disclosure, first_is_new=not rendered_any)
+    return body, end_cards
+
+
 def render_body(article, disclosure=''):
-    """Troca as marcações pelo card do produto (RF-029).
+    """Só o corpo com os cards. Atalho para quem não precisa do bloco final."""
+    return _render_body(article, disclosure)[0]
+
+
+def _render_body(article, disclosure=''):
+    """Troca as marcações pelo card do produto e diz se algum card entrou.
 
     `disclosure` é o aviso padrão de link comercial, usado quando o marketplace não
     tem um próprio.
     """
     body = article.body or ''
     if not body or '[[' not in body:
-        return mark_safe(body)
+        return mark_safe(body), False
 
     slugs = marked_slugs(body)
     products = {
@@ -123,7 +139,8 @@ def render_body(article, disclosure=''):
         return html
 
     body = MARKER_PARAGRAPH.sub(replace, body)
-    return mark_safe(MARKER.sub(replace, body))
+    body = MARKER.sub(replace, body)
+    return mark_safe(body), not state['first']
 
 
 def end_block_cards(article, disclosure='', first_is_new=True):
@@ -147,14 +164,3 @@ def end_block_cards(article, disclosure='', first_is_new=True):
             )
         )
     return cards
-
-
-def has_in_text_products(article):
-    """Diz se algum card visível aparece no meio do texto."""
-    slugs = marked_slugs(article.body)
-    if not slugs:
-        return False
-    return any(
-        product.is_visible
-        for product in Product.objects.filter(slug__in=slugs).select_related('marketplace')
-    )

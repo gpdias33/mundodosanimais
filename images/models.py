@@ -163,7 +163,7 @@ class MediaImage(models.Model):
             for width in VARIANT_WIDTHS:
                 if width > self.width:
                     continue
-                copy = image.copy()
+                copy = image.copy().convert('RGB')
                 copy.thumbnail((width, width * 10), Image.LANCZOS)
                 buffer = BytesIO()
                 copy.save(buffer, format='WEBP', quality=WEBP_QUALITY, method=6)

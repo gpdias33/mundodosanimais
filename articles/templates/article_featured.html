@@ -32,7 +32,7 @@
                   <label class="visually-hidden" for="ordem-{{ article.pk }}">
                     Ordem de {{ article.title }}
                   </label>
-                  <input type="number" min="0" class="form-control" style="max-width: 7rem"
+                  <input type="number" min="0" class="form-control field-xs"
                          id="ordem-{{ article.pk }}" name="ordem-{{ article.pk }}"
                          value="{{ article.featured_order|default_if_none:'' }}">
                 </td>

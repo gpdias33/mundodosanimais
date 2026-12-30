@@ -2,8 +2,13 @@
 
 O bloqueio temporário após tentativas seguidas atende o RNF-007. A contagem fica
 no cache, por e-mail e origem, e some sozinha ao fim da janela.
+
+O log registra o que aconteceu, nunca quem: o IP entra apenas como um código curto,
+derivado com a chave do site, suficiente para ligar tentativas da mesma origem sem
+guardar o endereço (RNF-017, RNF-012).
 """
 
+import hashlib
 import logging
 
 from django.conf import settings
@@ -33,6 +38,12 @@ def _attempt_key(request):
     return f'login-attempts:{email}:{_client_ip(request)}'
 
 
+def _origin_code(request):
+    """Código curto da origem, para o log não guardar o IP (RNF-017)."""
+    raw = f'{settings.SECRET_KEY}|{_client_ip(request)}'
+    return hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
 class LoginView(auth_views.LoginView):
     """Entrada no painel, com bloqueio temporário (RF-012, RNF-007)."""
 
@@ -50,7 +61,9 @@ class LoginView(auth_views.LoginView):
                 f'Muitas tentativas seguidas. Tente de novo em até {minutes} minutos '
                 'ou recupere a senha.',
             )
-            logger.warning('Login bloqueado por tentativas seguidas: %s', _client_ip(request))
+            logger.warning(
+                'Login bloqueado por tentativas seguidas (origem %s)', _origin_code(request)
+            )
             return self.form_invalid(form)
         return super().post(request, *args, **kwargs)
 
@@ -64,7 +77,7 @@ class LoginView(auth_views.LoginView):
             cache.incr(key)
         except ValueError:
             cache.set(key, 1, settings.LOGIN_ATTEMPT_WINDOW)
-        logger.info('Tentativa de login sem sucesso de %s', _client_ip(self.request))
+        logger.info('Tentativa de login sem sucesso (origem %s)', _origin_code(self.request))
         return super().form_invalid(form)
 
 

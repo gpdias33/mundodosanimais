@@ -50,7 +50,7 @@
                      srcset="{{ article.cover.srcset }}"
                      sizes="(max-width: 991px) 100vw, 60rem"
                      width="{{ article.cover.width }}" height="{{ article.cover.height }}"
-                     decoding="async">
+                     fetchpriority="high" decoding="async">
                 {% if article.cover.caption or article.cover.credit %}
                   <figcaption>
                     {{ article.cover.caption }}
@@ -88,7 +88,7 @@
               <section class="product-block">
                 <h2 class="h5">Produtos citados</h2>
                 {% for card in end_product_cards %}
-                  {% include 'components/_product_card.html' with product=card.product link=card.link disclosure=card.disclosure show_notice=card.show_notice article=article %}
+                  {% include 'components/_product_card.html' with product=card.product link=card.link disclosure=card.disclosure show_notice=card.show_notice article=article heading_level=3 %}
                 {% endfor %}
               </section>
             {% endif %}

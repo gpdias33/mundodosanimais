@@ -120,6 +120,7 @@ INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'app.middleware.SecurityHeadersMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -142,6 +143,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'app.context_processors.site',
+                'app.context_processors.security',
             ],
             # `app` é o projeto, não um app instalado: a biblioteca de tags é
             # registrada à mão para que `{% load design %}` funcione.
@@ -319,6 +321,12 @@ CONTACT_EMAIL = env('CONTACT_EMAIL', default=DEFAULT_FROM_EMAIL)
 # -----------------------------------------------------------------------------
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# A política de conteúdo pode rodar em modo de observação enquanto se ajusta uma
+# integração nova; o padrão é bloquear (RNF-008).
+CSP_REPORT_ONLY = env_bool('CSP_REPORT_ONLY', default=False)
+
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
 
 SECURE_REFERRER_POLICY = 'same-origin'
 

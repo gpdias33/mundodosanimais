@@ -4,7 +4,7 @@
 
 {% block content %}
   <img src="{{ image.file.url }}" alt="{{ image.alt_text }}" class="img-fluid rounded mb-4"
-       width="{{ image.width }}" height="{{ image.height }}" style="max-width: 320px">
+       width="{{ image.width }}" height="{{ image.height }}" class="preview-thumb">
 
   {% url 'image_detail' image.pk as cancel_url %}
   {% include 'components/_panel_form.html' %}

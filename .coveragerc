@@ -1,0 +1,24 @@
+# Cobertura de testes (RNF-015): a meta é 80% nas regras de negócio e 100% nas
+# transições de status e permissões.
+[run]
+source = .
+branch = True
+omit =
+    venv/*
+    */migrations/*
+    */tests.py
+    app/tests_*.py
+    app/testing.py
+    manage.py
+    app/wsgi.py
+    app/asgi.py
+    app/settings.py
+
+[report]
+precision = 1
+show_missing = True
+skip_covered = False
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError

@@ -30,8 +30,17 @@
 
       <div class="col-12 col-lg-6 order-1 order-lg-2">
         <div class="hero__figure">
-          <img class="hero__image" src="{% static 'images/hero-animais.png' %}"
-               alt="" aria-hidden="true" width="1070" height="638" decoding="async">
+          {% comment %}
+            Imagem da abertura: WebP em duas larguras, carregada com prioridade por
+            ser o maior elemento da primeira tela (RNF-001, RNF-004).
+          {% endcomment %}
+          <img class="hero__image"
+               src="{% static 'images/hero-animais-1070.webp' %}"
+               srcset="{% static 'images/hero-animais-640.webp' %} 640w,
+                       {% static 'images/hero-animais-1070.webp' %} 1070w"
+               sizes="(max-width: 991px) 90vw, 34rem"
+               alt="" aria-hidden="true" width="1066" height="633"
+               fetchpriority="high" decoding="async">
         </div>
       </div>
     </div>

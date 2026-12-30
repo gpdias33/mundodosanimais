@@ -4,7 +4,7 @@
 
 {% block content %}
   <img src="{{ image.file.url }}" alt="{{ image.alt_text }}" class="img-fluid rounded mb-4"
-       width="{{ image.width }}" height="{{ image.height }}" style="max-width: 320px">
+       width="{{ image.width }}" height="{{ image.height }}" class="preview-thumb">
 
   {% if image.is_in_use %}
     <div class="alert alert-warning" role="alert">

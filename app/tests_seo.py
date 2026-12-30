@@ -66,9 +66,10 @@ class SeoTestCase(TestCase):
         return response, response.content.decode()
 
     def structured_data(self, html):
-        start = html.index('<script type="application/ld+json">') + len(
-            '<script type="application/ld+json">'
-        )
+        import re
+
+        marca = re.search(r'<script type="application/ld\+json"[^>]*>', html)
+        start = marca.end()
         end = html.index('</script>', start)
         return json.loads(html[start:end])
 

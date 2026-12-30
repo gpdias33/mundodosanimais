@@ -6,6 +6,7 @@
   <section class="section-padding">
     <div class="container">
       {% if articles %}
+        <h2 class="visually-hidden">Artigos com a tag {{ tag.name }}</h2>
         <div class="row g-4 mt-1">
           {% for article in articles %}
             <div class="col-12 col-md-6 col-xl-4">

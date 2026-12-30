@@ -88,9 +88,12 @@ python manage.py create_groups        # recria/atualiza os grupos (idempotente)
 python manage.py create_groups --dry-run
 python manage.py purge_data           # expurgo por prazo: cliques e contatos (RN-027)
 python manage.py purge_data --dry-run
+python manage.py clean_media          # lista arquivos de mídia sem registro
+python manage.py clean_media --apply  # e apaga
+python manage.py check --deploy       # conferência de segurança
+coverage run manage.py test && coverage report
 python manage.py collectstatic        # necessário só fora do ambiente local
 flake8                                # estilo de código
-coverage run manage.py test && coverage report
 ```
 
 Para começar do zero, apague `db.sqlite3` e rode `migrate`, `createcachetable`,
@@ -211,6 +214,19 @@ O conteúdo colado no editor é saneado por lista de permissões na gravação: 
 listas, citações, tabelas, links, imagens e vídeo do YouTube ou Vimeo passam; o resto,
 incluindo `<script>`, é removido.
 
+## Segurança e privacidade
+
+- **Cabeçalhos**: política de conteúdo (CSP) sem `unsafe-inline`, com `nonce` nos
+  blocos próprios; `Permissions-Policy` negando câmera, microfone e localização;
+  CSRF, nosniff, clickjacking e, em produção, HSTS e HTTPS obrigatório.
+- **Entrada**: bloqueio temporário após 5 tentativas em 15 minutos, senha com os
+  validadores do Django e permissão conferida no servidor em cada tela.
+- **Conteúdo**: tudo o que vem do editor passa por saneamento com lista de permissões.
+- **Dados pessoais**: o inventário, o prazo de cada dado e o canal do titular estão em
+  [`docs/lgpd.md`](docs/lgpd.md). Nenhum IP é gravado, nem nos logs.
+- **Homologação**: o resultado da revisão da E5, com o que foi corrigido e o que ficou
+  pendente, está em [`docs/homologacao-e5.md`](docs/homologacao-e5.md).
+
 ## Identidade visual
 
 Tudo vem do `design_system/` (seção 9 do PRD): cores, tipografia, espaçamentos e
@@ -317,6 +333,9 @@ Concluídas:
 - **E4. Links de produtos** — marketplaces, produtos, cards no artigo, avisos
   comerciais, registro de cliques, relatório com CSV e tela inicial do painel com
   dados reais.
+- **E5. Homologação local** — revisão de segurança, acessibilidade, desempenho,
+  privacidade e textos, com as correções e as pendências registradas em
+  `docs/homologacao-e5.md`.
 
-A próxima é a E5 (homologação local: segurança, acessibilidade, desempenho e textos).
-O plano completo está na seção 12 do PRD.
+A próxima é a E6 (PostgreSQL, Docker, VPS, HTTPS, backup e monitoramento), que só
+começa a seu pedido. O plano completo está na seção 12 do PRD.
