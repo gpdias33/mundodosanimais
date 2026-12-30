@@ -9,9 +9,11 @@ from django.db.models import Case, IntegerField, Q, When
 from django.http import Http404, HttpResponseGone, HttpResponsePermanentRedirect
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.views.generic import DetailView, ListView
 
 from analytics.services import register_view
+from app import seo
 from app.text import normalize_search
 from categories.models import Category
 
@@ -33,7 +35,7 @@ class PublicArticleMixin:
         )
 
 
-class ArticlePublicDetailView(DetailView):
+class ArticlePublicDetailView(seo.SeoMixin, DetailView):
     """Página do artigo (RF-004)."""
 
     template_name = 'article_public_detail.html'
@@ -79,6 +81,37 @@ class ArticlePublicDetailView(DetailView):
         context['is_preview'] = not article.is_public
         return context
 
+    # ---- SEO (RF-034, RF-035, RF-037)
+
+    seo_type = 'article'
+
+    def get_seo_title(self):
+        return self.object.meta_title
+
+    def get_seo_description(self):
+        return self.object.meta_description
+
+    def get_seo_robots(self):
+        # Artigo ainda não público só é visto por quem tem permissão: fora do índice.
+        return '' if self.object.is_public else 'noindex, nofollow'
+
+    def get_seo_image_url(self):
+        return self.object.cover.file.url if self.object.cover else ''
+
+    def get_seo_structured_data(self, context):
+        # A trilha é recalculada aqui: o `seo` é montado antes de a view acrescentar
+        # as próprias chaves ao contexto.
+        article = self.object
+        organization_id = seo.absolute(self.request, '/') + '#organizacao'
+        trail = [('Início', '/')]
+        for item in self.breadcrumbs(article):
+            trail.append((item.name, item.get_absolute_url()))
+        trail.append((article.title, article.get_absolute_url()))
+        return [
+            seo.blog_posting(self.request, article, organization_id),
+            seo.breadcrumbs(self.request, trail),
+        ]
+
     @staticmethod
     def related_articles(article):
         """Até 4 relacionados: primeiro os escolhidos à mão, depois os parecidos."""
@@ -111,7 +144,7 @@ class ArticlePublicDetailView(DetailView):
         return trail
 
 
-class ArticleSearchView(PublicArticleMixin, ListView):
+class ArticleSearchView(seo.SeoMixin, PublicArticleMixin, ListView):
     """Busca por título, resumo, conteúdo, categoria e tags (RF-007)."""
 
     template_name = 'article_search.html'
@@ -149,3 +182,15 @@ class ArticleSearchView(PublicArticleMixin, ListView):
         context['term'] = self.term
         context['categories'] = Category.objects.active().roots().order_by('order', 'name')
         return context
+
+    # A página de resultados não entra no índice (US-003).
+    seo_robots = 'noindex, follow'
+
+    def get_seo_title(self):
+        return f'Busca: {self.term}' if self.term else 'Busca'
+
+    def get_seo_description(self):
+        return 'Resultados da busca no blog.'
+
+    def get_seo_canonical_path(self):
+        return reverse('article_search')

@@ -5,9 +5,10 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
+from app import seo
 from app.mixins import PanelFormMixin, PanelViewMixin, SearchableListMixin
 from pages.models import Page
 from services.notify import notify_contact_message
@@ -28,7 +29,7 @@ def _origin_key(request):
     return f'contato:{origin}'
 
 
-class ContactView(CreateView):
+class ContactView(seo.SeoMixin, CreateView):
     """Envia a mensagem e confirma em outra URL, para recarregar não reenviar."""
 
     model = ContactMessage
@@ -43,6 +44,17 @@ class ContactView(CreateView):
             Page.objects.published().filter(slug='privacidade').first()
         )
         return context
+
+    def get_seo_title(self):
+        return 'Contato'
+
+    def get_seo_description(self):
+        return 'Envie uma dúvida, sugestão ou correção sobre um artigo.'
+
+    def get_seo_structured_data(self, context):
+        return [
+            seo.breadcrumbs(self.request, [('Início', '/'), ('Contato', reverse('contact'))])
+        ]
 
     def form_valid(self, form):
         key = _origin_key(self.request)
@@ -67,10 +79,12 @@ class ContactView(CreateView):
         return response
 
 
-class ContactDoneView(TemplateView):
+class ContactDoneView(seo.SeoMixin, TemplateView):
     """Confirmação do envio (US-004)."""
 
     template_name = 'contact_done.html'
+    seo_title = 'Mensagem enviada'
+    seo_robots = 'noindex, follow'
 
 
 class ContactMessageListView(SearchableListMixin, PanelViewMixin, ListView):

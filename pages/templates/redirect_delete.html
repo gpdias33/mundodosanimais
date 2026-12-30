@@ -1,0 +1,21 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Excluir redirecionamento{% endblock %}
+
+{% block content %}
+  <p>
+    Excluir o redirecionamento de <code>{{ redirect_rule.old_path }}</code> para
+    <code>{{ redirect_rule.new_path }}</code>?
+  </p>
+  <p class="panel-indicator__hint">
+    Sem ele, o endereço antigo passa a responder 404 e deixa de ficar reservado.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-danger">Excluir</button>
+      <a href="{% url 'redirect_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

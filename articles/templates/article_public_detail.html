@@ -1,12 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ article.seo_title|default:article.title }} · {{ site_name }}{% endblock %}
-{% block meta_description %}{{ article.seo_description|default:article.summary }}{% endblock %}
-{% block meta_robots %}
-  {% if is_preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
-{% endblock %}
-
 {% block content %}
   {% url 'article_public_detail' article.slug as article_path %}
   {% with canonical_url=site_url|add:article_path %}

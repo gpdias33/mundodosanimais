@@ -3,12 +3,13 @@
 from django.shortcuts import get_object_or_404
 from django.views.generic import ListView
 
+from app import seo
 from articles.public_views import ARTICLES_PER_PAGE, PublicArticleMixin
 
 from .models import Category
 
 
-class CategoryPublicDetailView(PublicArticleMixin, ListView):
+class CategoryPublicDetailView(seo.SeoMixin, PublicArticleMixin, ListView):
     """Artigos da categoria e das subcategorias, do mais novo ao mais antigo."""
 
     template_name = 'category_public_detail.html'
@@ -49,3 +50,20 @@ class CategoryPublicDetailView(PublicArticleMixin, ListView):
             .order_by('order', 'name')[:6]
         )
         return context
+
+    # ---- SEO
+
+    def get_seo_title(self):
+        return self.category.meta_title
+
+    def get_seo_description(self):
+        return self.category.meta_description or (
+            f'Artigos sobre {self.category.name} no blog.'
+        )
+
+    def get_seo_structured_data(self, context):
+        trail = [('Início', '/')]
+        if self.category.parent_id:
+            trail.append((self.category.parent.name, self.category.parent.get_absolute_url()))
+        trail.append((self.category.name, self.category.get_absolute_url()))
+        return [seo.breadcrumbs(self.request, trail)]

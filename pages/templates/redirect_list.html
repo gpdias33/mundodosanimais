@@ -1,0 +1,48 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Redirecionamentos{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <p class="panel-indicator__hint mb-0">
+      Criados sozinhos quando o endereço de um conteúdo publicado muda (RF-038). O
+      endereço antigo responde 301 para o novo, e fica reservado: nenhum outro
+      conteúdo pode usá-lo.
+    </p>
+    {% if perms.pages.add_redirect %}
+      <a href="{% url 'redirect_create' %}" class="btn-theme">Novo redirecionamento</a>
+    {% endif %}
+  </div>
+
+  {% if redirects %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Endereço antigo</th>
+            <th scope="col">Vai para</th>
+            <th scope="col">Criado em</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in redirects %}
+            <tr>
+              <td><code>{{ item.old_path }}</code></td>
+              <td><a href="{{ item.new_path }}"><code>{{ item.new_path }}</code></a></td>
+              <td>{{ item.created_at|date:'d/m/Y H:i' }}</td>
+              <td class="text-end">
+                {% if perms.pages.delete_redirect %}
+                  <a href="{% url 'redirect_delete' item.pk %}">Excluir</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'components/_pagination.html' %}
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhum redirecionamento ainda. Eles aparecem aqui quando um endereço publicado muda.' %}
+  {% endif %}
+{% endblock %}

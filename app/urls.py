@@ -7,11 +7,13 @@ por último, depois de todas as rotas fixas.
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.sitemaps import views as sitemap_views
 from django.urls import include, path
 
 from pages.urls import public_urlpatterns as page_public_urls
 
-from .views import HomeView, PanelHomeView
+from .sitemaps import SITEMAPS
+from .views import HomeView, PanelHomeView, RobotsView
 
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
@@ -24,6 +26,22 @@ urlpatterns = [
     path('', include('articles.urls')),
     path('', include('pages.urls')),
     path('', include('contacts.urls')),
+
+    # SEO: sitemap em índice, com um arquivo por tipo de conteúdo (RF-036).
+    path(
+        'sitemap.xml',
+        sitemap_views.index,
+        {'sitemaps': SITEMAPS, 'sitemap_url_name': 'sitemap_section'},
+        name='sitemap_index',
+    ),
+    path(
+        'sitemap-<section>.xml',
+        sitemap_views.sitemap,
+        {'sitemaps': SITEMAPS},
+        name='sitemap_section',
+    ),
+    path('robots.txt', RobotsView.as_view(), name='robots'),
+
     path('django-admin/', admin.site.urls),
 ]
 

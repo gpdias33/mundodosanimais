@@ -1,0 +1,22 @@
+{% comment %}
+  URL canônica, Open Graph e dados estruturados (RF-035, RF-037). O bloco `seo` é
+  montado pela view, em app/seo.py.
+{% endcomment %}
+{% if seo %}
+  <link rel="canonical" href="{{ seo.canonical }}">
+
+  <meta property="og:type" content="{{ seo.type }}">
+  <meta property="og:site_name" content="{{ seo.site_name }}">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  <meta property="og:url" content="{{ seo.canonical }}">
+  <meta property="og:locale" content="pt_BR">
+  {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+
+  <meta name="twitter:card" content="{% if seo.image %}summary_large_image{% else %}summary{% endif %}">
+  <meta name="twitter:title" content="{{ seo.title }}">
+  <meta name="twitter:description" content="{{ seo.description }}">
+  {% if seo.image %}<meta name="twitter:image" content="{{ seo.image }}">{% endif %}
+
+  <script type="application/ld+json">{{ seo.jsonld|safe }}</script>
+{% endif %}

@@ -125,6 +125,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Por último: só age quando nada mais respondeu, convertendo 404 em 301 (RF-038).
+    'pages.middleware.RedirectFallbackMiddleware',
 ]
 
 TEMPLATES = [

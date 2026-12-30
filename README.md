@@ -111,6 +111,8 @@ Para começar do zero, apague `db.sqlite3` e rode `migrate`, `createcachetable`,
 | Busca | `/busca/?q=termo` |
 | Institucionais | `/sobre/`, `/privacidade/`, `/cookies/`, `/termos/`, `/anuncie/` |
 | Contato | `/contato/` |
+| Sitemap | `/sitemap.xml` (índice) e `/sitemap-artigos.xml`, `/sitemap-categorias.xml`… |
+| Robots | `/robots.txt` |
 | Artigos (painel) | `/painel/artigos/` |
 | Destaques | `/painel/artigos/destaques/` |
 | Imagens | `/painel/imagens/` |
@@ -119,6 +121,7 @@ Para começar do zero, apague `db.sqlite3` e rode `migrate`, `createcachetable`,
 | Autores | `/painel/autores/` |
 | Páginas | `/painel/paginas/` |
 | Mensagens de contato | `/painel/mensagens/` |
+| Redirecionamentos | `/painel/redirecionamentos/` |
 | Configurações | `/painel/configuracoes/` |
 | Usuários e grupos | `/django-admin/` |
 
@@ -217,6 +220,24 @@ O compartilhamento (WhatsApp, Facebook, X e copiar link) não usa script de terc
 As visualizações são contadas por artigo e por dia, sem gravar IP: repetições do mesmo
 leitor em 30 minutos contam uma vez, e robôs e usuários internos não contam.
 
+## SEO
+
+- **Título e descrição** de cada página saem dos campos de SEO; quando estão vazios,
+  vêm do título e do resumo do conteúdo, cortados em 70 e 160 caracteres sem partir
+  palavra.
+- **URL canônica** em toda página, absoluta. Cada página de uma listagem é canônica
+  para si mesma; a busca é canônica para `/busca/` e fica fora do índice.
+- **Open Graph e Twitter Card** com título, descrição, endereço e imagem de destaque.
+- **Dados estruturados** em JSON-LD: `Organization` em todas as páginas, mais
+  `BlogPosting` e `BreadcrumbList` no artigo e `Person` na página do autor.
+- **Sitemap** montado a cada pedido, dividido por tipo de conteúdo. Só entra conteúdo
+  público: rascunho, agendado para o futuro, arquivado e página não publicada ficam de
+  fora. Artigo novo aparece assim que fica público.
+- **Redirecionamentos**: mudar o endereço de um conteúdo já publicado cria sozinho o
+  301 do endereço antigo para o novo. Os pares não formam cadeia, e um endereço
+  reservado não pode ser usado por outro conteúdo. A lista fica em
+  `/painel/redirecionamentos/`, onde também dá para criar pares à mão.
+
 ## Configuração
 
 Tudo é lido de variáveis de ambiente, com valores padrão para o ambiente local.
@@ -240,6 +261,8 @@ Concluídas:
   e fluxo de revisão, com as transições e permissões cobertas por testes.
 - **E2. Portal público** — início, listagens, artigo, busca, institucionais, contato,
   páginas de erro, configurações gerais e contagem de visualizações.
+- **E3. SEO** — metadados automáticos, canônica, Open Graph, dados estruturados,
+  sitemap, `robots.txt` e redirecionamentos 301.
 
-A próxima é a E3 (SEO: metadados, sitemap, robots, dados estruturados e
-redirecionamentos). O plano completo está na seção 12 do PRD.
+A próxima é a E4 (links de produtos: marketplaces, produtos, cards, avisos, cliques,
+relatório e tela inicial do painel). O plano completo está na seção 12 do PRD.

@@ -27,6 +27,21 @@ panel_urlpatterns = [
         views.SiteSettingUpdateView.as_view(),
         name='site_setting',
     ),
+    path(
+        'painel/redirecionamentos/',
+        views.RedirectListView.as_view(),
+        name='redirect_list',
+    ),
+    path(
+        'painel/redirecionamentos/novo/',
+        views.RedirectCreateView.as_view(),
+        name='redirect_create',
+    ),
+    path(
+        'painel/redirecionamentos/<int:pk>/excluir/',
+        views.RedirectDeleteView.as_view(),
+        name='redirect_delete',
+    ),
 ]
 
 public_urlpatterns = [

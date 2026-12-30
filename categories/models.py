@@ -111,6 +111,16 @@ class Category(models.Model):
         return reverse('category_detail', args=[self.pk])
 
     @property
+    def meta_title(self):
+        return self.seo_title or self.name
+
+    @property
+    def meta_description(self):
+        from app.seo import DESCRIPTION_LIMIT, shorten
+
+        return self.seo_description or shorten(self.description, DESCRIPTION_LIMIT)
+
+    @property
     def level(self):
         return 2 if self.parent_id else 1
 

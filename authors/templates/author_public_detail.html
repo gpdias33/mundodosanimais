@@ -1,8 +1,5 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ author.name }} · {{ site_name }}{% endblock %}
-{% block meta_description %}{{ author.bio|truncatechars:150|default:author.name }}{% endblock %}
-
 {% block content %}
   <section class="section-padding">
     <div class="container">

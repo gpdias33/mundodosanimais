@@ -5,7 +5,7 @@ from django import forms
 from app.html import sanitize_body, sanitize_text
 from images.models import MediaImage
 
-from .models import Page, SiteSetting
+from .models import Page, Redirect, SiteSetting
 
 
 class PageForm(forms.ModelForm):
@@ -64,3 +64,23 @@ class SiteSettingForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['logo'].queryset = MediaImage.objects.all()
         self.fields['logo'].empty_label = '— usar o logotipo do Design System —'
+
+
+class RedirectForm(forms.ModelForm):
+    """Redirecionamento criado à mão, além dos automáticos (RF-038)."""
+
+    class Meta:
+        model = Redirect
+        fields = ['old_path', 'new_path']
+        widgets = {
+            'old_path': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': '/artigos/endereco-antigo/'}
+            ),
+            'new_path': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': '/artigos/endereco-novo/'}
+            ),
+        }
+        help_texts = {
+            'old_path': 'Endereço que deixou de existir, começando com barra.',
+            'new_path': 'Para onde o leitor deve ir.',
+        }

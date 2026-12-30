@@ -1,6 +1,6 @@
-"""Páginas institucionais e configurações gerais do site (RF-008, RF-042).
+"""Páginas institucionais, configurações gerais e redirecionamentos.
 
-`Redirect`, também previsto para este app, entra na E3 junto com o RF-038.
+RF-008 (páginas), RF-042 (configurações) e RF-038 com RN-014 (redirecionamentos).
 """
 
 from django.core.cache import cache
@@ -48,6 +48,11 @@ class Page(models.Model):
         verbose_name_plural = 'páginas'
         ordering = ['order', 'title']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._loaded_slug = self.slug if self.pk else ''
+        self._was_published = self.is_published if self.pk else False
+
     def __str__(self):
         return self.title
 
@@ -55,11 +60,46 @@ class Page(models.Model):
         super().clean()
         self.title = sanitize_text(self.title)
         self.body = sanitize_body(self.body)
+        self._check_reserved_slug()
+
+    def _check_reserved_slug(self):
+        """Endereço reservado por um redirecionamento não serve (RN-014)."""
+        if not self.slug:
+            return
+        path = normalize_path(f'/{self.slug}/')
+        current = normalize_path(f'/{self._loaded_slug}/') if self._loaded_slug else ''
+        if Redirect.objects.filter(old_path=path).exclude(new_path=current).exists():
+            raise ValidationError(
+                {
+                    'slug': 'Este endereço está reservado por um redirecionamento de '
+                    'outro conteúdo. Escolha outro.'
+                }
+            )
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = unique_slug(Page, self.title, instance=self, max_length=140)
+
+        moved = self._loaded_slug and self._loaded_slug != self.slug and self._was_published
+        old_path = f'/{self._loaded_slug}/' if moved else ''
+
         super().save(*args, **kwargs)
+
+        if moved:
+            record_move(old_path, self.get_absolute_url())
+
+        self._loaded_slug = self.slug
+        self._was_published = self.is_published
+
+    @property
+    def meta_title(self):
+        return self.seo_title or self.title
+
+    @property
+    def meta_description(self):
+        from app.seo import DESCRIPTION_LIMIT, shorten
+
+        return self.seo_description or shorten(self.body, DESCRIPTION_LIMIT)
 
     def get_absolute_url(self):
         if self.slug == 'contato':
@@ -163,3 +203,85 @@ class SiteSetting(models.Model):
             )
             if url
         ]
+
+
+class RedirectQuerySet(models.QuerySet):
+    def for_path(self, path):
+        return self.filter(old_path=path).first()
+
+
+class Redirect(models.Model):
+    """Endereço antigo que passa a apontar para o novo, com 301 (RF-038).
+
+    Criado sozinho quando muda o slug de um conteúdo já público. Um endereço
+    reservado aqui não pode ser usado por outro conteúdo, e os redirecionamentos
+    nunca formam cadeia: ao mudar o destino, os antigos são reapontados (RN-014).
+    """
+
+    old_path = models.CharField('endereço antigo', max_length=255, unique=True)
+    new_path = models.CharField('endereço novo', max_length=255)
+    created_at = models.DateTimeField('criado em', auto_now_add=True)
+    updated_at = models.DateTimeField('atualizado em', auto_now=True)
+
+    objects = RedirectQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = 'redirecionamento'
+        verbose_name_plural = 'redirecionamentos'
+        ordering = ['old_path']
+
+    def __str__(self):
+        return f'{self.old_path} → {self.new_path}'
+
+    def clean(self):
+        super().clean()
+        self.old_path = normalize_path(self.old_path)
+        self.new_path = normalize_path(self.new_path)
+        if self.old_path == self.new_path:
+            raise ValidationError(
+                {'new_path': 'O endereço novo precisa ser diferente do antigo.'}
+            )
+
+    def save(self, *args, **kwargs):
+        self.old_path = normalize_path(self.old_path)
+        self.new_path = normalize_path(self.new_path)
+        super().save(*args, **kwargs)
+
+
+def normalize_path(path):
+    """Garante um caminho começando e terminando com barra."""
+    path = (path or '').strip()
+    if not path.startswith('/'):
+        path = f'/{path}'
+    if not path.endswith('/'):
+        path = f'{path}/'
+    return path
+
+
+def path_is_reserved(path, exclude_pk=None):
+    """Diz se o endereço já está reservado por um redirecionamento (RN-014)."""
+    queryset = Redirect.objects.filter(old_path=normalize_path(path))
+    if exclude_pk:
+        queryset = queryset.exclude(pk=exclude_pk)
+    return queryset.exists()
+
+
+def record_move(old_path, new_path):
+    """Registra a mudança de endereço, sem criar cadeias (RN-014).
+
+    Além do par novo, tudo o que apontava para o endereço antigo passa a apontar
+    direto para o novo. Se o endereço novo já era um antigo de alguém, aquele
+    registro é removido: ele voltou a existir.
+    """
+    old_path = normalize_path(old_path)
+    new_path = normalize_path(new_path)
+    if old_path == new_path:
+        return None
+
+    Redirect.objects.filter(old_path=new_path).delete()
+    Redirect.objects.filter(new_path=old_path).update(new_path=new_path)
+
+    redirect, _ = Redirect.objects.update_or_create(
+        old_path=old_path, defaults={'new_path': new_path}
+    )
+    return redirect

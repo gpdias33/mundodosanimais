@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ site_name }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Conteúdo confiável sobre cuidado e bem-estar animal.{% endblock %}">
-  {% block meta_robots %}{% endblock %}
+  <title>{% block title %}{{ seo.title|default:site_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ seo.description|default:site_tagline }}{% endblock %}">
+  {% block meta_robots %}{% if seo.robots %}<meta name="robots" content="{{ seo.robots }}">{% endif %}{% endblock %}
+  {% include 'components/_seo.html' %}
   <link rel="icon" href="{% static 'images/favicon-32x32.png' %}" sizes="32x32" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

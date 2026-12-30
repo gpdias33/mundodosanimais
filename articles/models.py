@@ -102,7 +102,10 @@ class Article(models.Model):
         max_length=180,
         unique=True,
         blank=True,
-        help_text='Gerado do título. Pode ser editado enquanto o artigo não é publicado.',
+        help_text=(
+            'Gerado do título. Ao mudar depois de publicado, o endereço antigo passa '
+            'a redirecionar para o novo (RF-038).'
+        ),
     )
     summary = models.TextField(
         'resumo',
@@ -228,6 +231,12 @@ class Article(models.Model):
             ('preview_article', 'Pode pré-visualizar artigos não publicados'),
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Endereço como estava no banco: usado para saber se um redirecionamento
+        # aponta para este mesmo artigo (RN-014).
+        self._loaded_slug = self.slug if self.pk else ''
+
     def __str__(self):
         return self.title
 
@@ -254,12 +263,37 @@ class Article(models.Model):
                 {'replacement': 'Um artigo não pode substituir a si mesmo.'}
             )
 
+        self._check_reserved_slug()
+
+    def _check_reserved_slug(self):
+        """Endereço reservado por um redirecionamento não serve (RN-014)."""
+        from pages.models import Redirect, normalize_path
+
+        if not self.slug:
+            return
+        path = normalize_path(reverse('article_public_detail', args=[self.slug]))
+        current = (
+            normalize_path(reverse('article_public_detail', args=[self._loaded_slug]))
+            if self._loaded_slug
+            else ''
+        )
+        if Redirect.objects.filter(old_path=path).exclude(new_path=current).exists():
+            raise ValidationError(
+                {
+                    'slug': 'Este endereço está reservado por um redirecionamento de '
+                    'outro conteúdo. Escolha outro.'
+                }
+            )
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = unique_slug(Article, self.title, instance=self, max_length=180)
         self.search_title = normalize_search(self.title)[:200]
         self.search_text = normalize_search(f'{self.title} {self.summary} {self.body}')
         super().save(*args, **kwargs)
+        # A partir daqui, o endereço gravado é este: um redirecionamento que aponte
+        # para ele é o próprio histórico do artigo, não reserva de outro conteúdo.
+        self._loaded_slug = self.slug
 
     def get_absolute_url(self):
         """Endereço público do artigo (seção 9 do PRD)."""
@@ -271,6 +305,18 @@ class Article(models.Model):
     # -------------------------------------------------------------------------
     # Situação e visibilidade
     # -------------------------------------------------------------------------
+
+    @property
+    def meta_title(self):
+        """Título de SEO; sem preenchimento manual, vem do título (RF-034)."""
+        return self.seo_title or self.title
+
+    @property
+    def meta_description(self):
+        """Descrição de SEO; sem preenchimento manual, vem do resumo (RF-034)."""
+        from app.seo import DESCRIPTION_LIMIT, shorten
+
+        return self.seo_description or shorten(self.summary, DESCRIPTION_LIMIT)
 
     @property
     def is_public(self):
@@ -385,9 +431,22 @@ class Article(models.Model):
         )
 
     def record_slug_change(self, user, old_slug):
-        """Registra a troca de endereço de um artigo (RF-024)."""
+        """Registra a troca de endereço e cria o 301 (RF-024, RF-038).
+
+        O redirecionamento só é criado quando o artigo já era público: endereço de
+        rascunho nunca esteve no ar.
+        """
         if old_slug == self.slug:
             return None
+
+        if self.status in (Status.PUBLISHED, Status.SCHEDULED, Status.ARCHIVED):
+            from pages.models import record_move
+
+            record_move(
+                reverse('article_public_detail', args=[old_slug]),
+                self.get_absolute_url(),
+            )
+
         return ArticleEvent.objects.create(
             article=self,
             user=user,

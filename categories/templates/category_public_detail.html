@@ -1,8 +1,5 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ category.seo_title|default:category.name }} · {{ site_name }}{% endblock %}
-{% block meta_description %}{{ category.seo_description|default:category.description }}{% endblock %}
-
 {% block content %}
   <section class="section-padding">
     <div class="container">

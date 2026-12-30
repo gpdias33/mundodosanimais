@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /painel/
+Disallow: /django-admin/
+Disallow: /busca/
+Allow: /
+
+Sitemap: {{ sitemap_url }}

@@ -1,20 +1,23 @@
-"""Página inicial do blog e tela inicial do painel."""
+"""Página inicial do blog, tela inicial do painel e robots.txt."""
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Prefetch, Sum
+from django.urls import reverse
 from django.views.generic import ListView, TemplateView
 
 from articles.public_views import PublicArticleMixin
 from categories.models import Category
+from pages.models import SiteSetting
 
 from . import metrics
+from .seo import SeoMixin, absolute
 
 RECENT_LIMIT = 9
 FEATURED_LIMIT = 4
 POPULAR_LIMIT = 5
 
 
-class HomeView(PublicArticleMixin, ListView):
+class HomeView(SeoMixin, PublicArticleMixin, ListView):
     """Início do blog: destaques, recentes, populares e categorias (RF-001).
 
     Um bloco sem conteúdo não aparece: o template só mostra a seção que tem artigo
@@ -46,6 +49,25 @@ class HomeView(PublicArticleMixin, ListView):
             .prefetch_related(Prefetch('children', queryset=Category.objects.active()))
             .order_by('order', 'name')
         )
+        return context
+
+    def get_seo_title(self):
+        """Sem título próprio, vale o nome do site com a frase de apoio."""
+        setting = SiteSetting.load()
+        if setting.tagline:
+            return f'{setting.site_name} · {setting.tagline}'
+        return setting.site_name
+
+
+class RobotsView(TemplateView):
+    """`robots.txt` com o endereço do sitemap (RF-036)."""
+
+    template_name = 'robots.txt'
+    content_type = 'text/plain'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['sitemap_url'] = absolute(self.request, reverse('sitemap_index'))
         return context
 
 

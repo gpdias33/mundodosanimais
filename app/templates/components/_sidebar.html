@@ -34,6 +34,10 @@
     <a href="{% url 'page_list' %}">Páginas</a>
   {% endif %}
 
+  {% if perms.pages.view_redirect %}
+    <a href="{% url 'redirect_list' %}">Redirecionamentos</a>
+  {% endif %}
+
   {% if perms.contacts.view_contactmessage %}
     <a href="{% url 'contact_message_list' %}">Mensagens</a>
   {% endif %}
