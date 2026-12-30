@@ -103,15 +103,27 @@ Para começar do zero, apague `db.sqlite3` e rode `migrate`, `createcachetable`,
 | Entrar | `/painel/entrar/` |
 | Alterar senha | `/painel/alterar-senha/` |
 | Recuperar senha | `/painel/senha/` |
-| Artigos | `/painel/artigos/` |
+| Categoria | `/categorias/caes/` |
+| Subcategoria | `/categorias/caes/racas/` |
+| Tag | `/tags/filhotes/` |
+| Artigo | `/artigos/como-escolher-a-racao/` |
+| Autor | `/autores/ana-lima/` |
+| Busca | `/busca/?q=termo` |
+| Institucionais | `/sobre/`, `/privacidade/`, `/cookies/`, `/termos/`, `/anuncie/` |
+| Contato | `/contato/` |
+| Artigos (painel) | `/painel/artigos/` |
 | Destaques | `/painel/artigos/destaques/` |
 | Imagens | `/painel/imagens/` |
 | Categorias | `/painel/categorias/` |
 | Tags | `/painel/tags/` |
 | Autores | `/painel/autores/` |
+| Páginas | `/painel/paginas/` |
+| Mensagens de contato | `/painel/mensagens/` |
+| Configurações | `/painel/configuracoes/` |
 | Usuários e grupos | `/django-admin/` |
 
-As páginas públicas do blog (listagens, artigo, busca e institucionais) entram na E2.
+A rota das páginas institucionais casa com qualquer endereço de um nível, então vem
+por último: nenhuma página cadastrada cobre uma rota fixa do blog.
 
 Com `DEBUG=True`, o e-mail de recuperação de senha é impresso no terminal do
 `runserver`; o link para criar a nova senha está dentro dele.
@@ -143,7 +155,11 @@ categories/       categorias e subcategorias, em até dois níveis
 tags/             tags
 authors/          autores dos artigos
 images/           biblioteca de imagens
-articles/         artigos, fontes, fluxo editorial e histórico
+articles/         artigos, fontes, fluxo editorial, histórico e páginas públicas
+pages/            páginas institucionais e configurações gerais do site
+contacts/         formulário de contato e mensagens recebidas
+analytics/        visualizações por artigo e por dia
+services/         comunicação com serviços externos (aviso por e-mail)
 docs/adr/         decisões técnicas registradas
 contexto/         PRD e documentos de origem
 design_system/    Design System e logomarca
@@ -184,6 +200,23 @@ O conteúdo colado no editor é saneado por lista de permissões na gravação: 
 listas, citações, tabelas, links, imagens e vídeo do YouTube ou Vimeo passam; o resto,
 incluindo `<script>`, é removido.
 
+## Portal público
+
+| Página | O que traz |
+|---|---|
+| Início | Destaques, mais recentes, mais lidos e categorias. Um bloco sem conteúdo não aparece |
+| Categoria | Artigos da categoria e das subcategorias, 12 por página |
+| Tag e Autor | Artigos relacionados àquela tag ou assinatura |
+| Artigo | Trilha, autor, datas, imagem com `srcset`, aviso de tema sensível, fontes, tags, compartilhamento e até 4 relacionados |
+| Busca | `/busca/?q=`, sem diferenciar acentos; resultado no título vem antes do resultado só no corpo; a página é `noindex` |
+| Institucionais | Páginas editáveis no painel, criadas de uma vez por um botão |
+| Contato | Formulário com campo-armadilha e limite de 5 envios por hora; a mensagem fica no painel mesmo se o e-mail de aviso falhar |
+| 404 e 410 | A 404 oferece busca e categorias; artigo arquivado responde 410, ou 301 quando há substituto |
+
+O compartilhamento (WhatsApp, Facebook, X e copiar link) não usa script de terceiros.
+As visualizações são contadas por artigo e por dia, sem gravar IP: repetições do mesmo
+leitor em 30 minutos contam uma vez, e robôs e usuários internos não contam.
+
 ## Configuração
 
 Tudo é lido de variáveis de ambiente, com valores padrão para o ambiente local.
@@ -205,5 +238,8 @@ Concluídas:
   de ambiente, usuário próprio, grupos, layout base e testes automáticos.
 - **E1. Núcleo editorial** — categorias, tags, autores, biblioteca de imagens, artigos
   e fluxo de revisão, com as transições e permissões cobertas por testes.
+- **E2. Portal público** — início, listagens, artigo, busca, institucionais, contato,
+  páginas de erro, configurações gerais e contagem de visualizações.
 
-A próxima é a E2 (portal público). O plano completo está na seção 12 do PRD.
+A próxima é a E3 (SEO: metadados, sitemap, robots, dados estruturados e
+redirecionamentos). O plano completo está na seção 12 do PRD.

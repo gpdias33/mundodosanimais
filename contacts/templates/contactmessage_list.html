@@ -1,0 +1,47 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Mensagens de contato{% endblock %}
+
+{% block content %}
+  <form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search">
+    <input type="search" name="q" value="{{ search_term }}" class="form-control" style="max-width: 18rem"
+           placeholder="Buscar por nome, e-mail ou texto" aria-label="Buscar mensagem">
+    <select name="status" class="form-select" style="max-width: 12rem" aria-label="Filtrar por situação">
+      <option value="">Todas as situações</option>
+      {% for value, label in statuses %}
+        <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Filtrar</button>
+  </form>
+
+  {% if contact_messages %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Recebida</th>
+            <th scope="col">De</th>
+            <th scope="col">Assunto</th>
+            <th scope="col">Situação</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in contact_messages %}
+            <tr>
+              <td>{{ item.created_at|date:'d/m/Y H:i' }}</td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.subject|default:'—' }}</td>
+              <td>{{ item.get_status_display }}</td>
+              <td class="text-end"><a href="{% url 'contact_message_detail' item.pk %}">Abrir</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'components/_pagination.html' %}
+  {% else %}
+    {% include 'components/_empty_state.html' with empty_message='Nenhuma mensagem recebida até agora.' %}
+  {% endif %}
+{% endblock %}

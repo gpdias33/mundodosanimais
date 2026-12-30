@@ -42,8 +42,10 @@
       </div>
     {% endif %}
 
-    {# `safe` só é aceitável porque o corpo passa pelo saneamento por lista de
-       permissões ao ser gravado (app/html.py, RF-014). #}
+    {% comment %}
+      `safe` só é aceitável porque o corpo passa pelo saneamento por lista de
+      permissões ao ser gravado (app/html.py, RF-014).
+    {% endcomment %}
     <div class="article-body">{{ article.body|safe }}</div>
 
     {% if sources %}

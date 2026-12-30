@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block title %}{{ site_name }} · cuidado e bem-estar animal{% endblock %}
+{% block meta_description %}{{ site_tagline }}{% endblock %}
 
 {% block content %}
   <section class="section-padding">
@@ -8,18 +9,71 @@
       <div class="row">
         <div class="col-lg-8">
           <h1>Cuidado e bem-estar animal, com informação confiável</h1>
-          <p class="reading-column mt-3">
-            Artigos revisados sobre alimentação, saúde, comportamento e rotina dos
-            animais que vivem com você.
-          </p>
+          <p class="reading-column mt-3">{{ site_tagline }}</p>
         </div>
       </div>
 
-      <div class="row mt-4">
-        <div class="col-12">
-          {% include 'components/_empty_state.html' with empty_message='Os primeiros artigos chegam na próxima etapa.' %}
-        </div>
-      </div>
+      {% if categories %}
+        <nav class="category-pills mt-4" aria-label="Categorias">
+          {% for category in categories %}
+            <a href="{{ category.get_absolute_url }}" class="category-pill">{{ category.name }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
     </div>
   </section>
+
+  {% if featured_articles %}
+    <section class="section-padding pt-0">
+      <div class="container">
+        <h2>Destaques</h2>
+        <div class="row g-4 mt-1">
+          {% for article in featured_articles %}
+            <div class="col-12 col-md-6 col-xl-3">
+              {% include 'components/_article_card.html' %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if recent_articles %}
+    <section class="section-padding pt-0">
+      <div class="container">
+        <h2>Mais recentes</h2>
+        <div class="row g-4 mt-1">
+          {% for article in recent_articles %}
+            <div class="col-12 col-md-6 col-xl-4">
+              {% include 'components/_article_card.html' %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <section class="section-padding pt-0">
+      <div class="container">
+        {% include 'components/_empty_state.html' with empty_message='Ainda não há artigos publicados. Volte em breve.' %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if popular_articles %}
+    <section class="section-padding pt-0">
+      <div class="container">
+        <h2>Mais lidos</h2>
+        <ol class="popular-list mt-3">
+          {% for article in popular_articles %}
+            <li>
+              <a href="{{ article.get_absolute_url }}">{{ article.title }}</a>
+              {% if article.category %}
+                <span class="popular-list__category">{{ article.category.name }}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+  {% endif %}
 {% endblock %}

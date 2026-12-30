@@ -8,7 +8,26 @@
     <div class="container text-center">
       <h1>Esta página não existe</h1>
       <p class="mt-3">O endereço pode ter mudado ou o conteúdo foi removido.</p>
-      <a class="btn-theme mt-3" href="{% url 'home' %}">Voltar ao início</a>
+
+      {# A 404 oferece busca e categorias (RF-010). #}
+      <form method="get" action="{% url 'article_search' %}" class="search-form mt-4" role="search">
+        <label class="form-label" for="busca-404">Buscar no blog</label>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+          <input type="search" id="busca-404" name="q" class="form-control" style="max-width: 22rem"
+                 placeholder="Ex.: banho em gatos">
+          <button type="submit" class="btn-theme">Buscar</button>
+        </div>
+      </form>
+
+      {% if menu_categories %}
+        <nav class="category-pills mt-4 justify-content-center" aria-label="Categorias">
+          {% for category in menu_categories %}
+            <a href="{{ category.get_absolute_url }}" class="category-pill">{{ category.name }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+
+      <p class="mt-4"><a href="{% url 'home' %}">Voltar ao início</a></p>
     </div>
   </section>
 {% endblock %}

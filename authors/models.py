@@ -59,6 +59,9 @@ class Author(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
+        return reverse('author_public_detail', args=[self.slug])
+
+    def get_panel_url(self):
         return reverse('author_detail', args=[self.pk])
 
     @property

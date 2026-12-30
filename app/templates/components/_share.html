@@ -1,0 +1,24 @@
+{% comment %}
+  Compartilhamento sem scripts de terceiros (RF-006). Os links abrem o compositor de
+  cada rede com o título e a URL canônica; copiar o link usa a própria página.
+{% endcomment %}
+<div class="share" data-share-url="{{ canonical_url }}">
+  <h2 class="h6 share__title">Compartilhar</h2>
+
+  <a class="share__link"
+     href="https://api.whatsapp.com/send?text={{ share_text }}%20{{ canonical_url|urlencode:'' }}"
+     target="_blank" rel="noopener noreferrer">WhatsApp</a>
+
+  <a class="share__link"
+     href="https://www.facebook.com/sharer/sharer.php?u={{ canonical_url|urlencode:'' }}"
+     target="_blank" rel="noopener noreferrer">Facebook</a>
+
+  <a class="share__link"
+     href="https://twitter.com/intent/tweet?text={{ share_text }}&amp;url={{ canonical_url|urlencode:'' }}"
+     target="_blank" rel="noopener noreferrer">X</a>
+
+  <button type="button" class="share__link share__copy" data-copy-link>
+    Copiar link
+  </button>
+  <span class="share__feedback" data-copy-feedback role="status" aria-live="polite"></span>
+</div>

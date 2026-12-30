@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tag.name }} · {{ site_name }}{% endblock %}
+{% block meta_description %}Artigos sobre {{ tag.name }} no {{ site_name }}.{% endblock %}
+
+{% block content %}
+  <section class="section-padding">
+    <div class="container">
+      {% include 'components/_breadcrumbs.html' with current_page_title=tag.name %}
+
+      <h1>{{ tag.name }}</h1>
+
+      {% if articles %}
+        <div class="row g-4 mt-1">
+          {% for article in articles %}
+            <div class="col-12 col-md-6 col-xl-4">
+              {% include 'components/_article_card.html' %}
+            </div>
+          {% endfor %}
+        </div>
+        {% include 'components/_pagination.html' %}
+      {% else %}
+        {% include 'components/_empty_state.html' with empty_message='Ainda não há artigos com esta tag.' %}
+
+        {% if menu_categories %}
+          <nav class="category-pills mt-4" aria-label="Categorias">
+            <p class="mb-2">Veja as categorias:</p>
+            {% for category in menu_categories %}
+              <a href="{{ category.get_absolute_url }}" class="category-pill">{{ category.name }}</a>
+            {% endfor %}
+          </nav>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

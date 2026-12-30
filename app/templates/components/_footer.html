@@ -4,21 +4,40 @@
     <div class="row g-4 justify-content-between">
       <div class="col-md-5">
         <img src="{% static 'images/logo-white.png' %}" alt="{{ site_name }}" class="mb-3" width="120">
-        <p class="mb-0">Conteúdo confiável sobre cuidado e bem-estar animal.</p>
+        <p class="mb-0">{{ site_tagline }}</p>
       </div>
 
-      <div class="col-md-4">
+      <div class="col-md-3">
         <h2 class="h6 text-white">Institucional</h2>
-        {# As páginas institucionais entram na E2, no app pages. #}
-        <p class="mb-0">Contato: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+        <ul class="site-footer__links">
+          {% for page in footer_pages %}
+            <li><a href="{{ page.get_absolute_url }}">{{ page.title }}</a></li>
+          {% endfor %}
+          {% if not footer_has_contact %}
+            <li><a href="{% url 'contact' %}">Contato</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <div class="col-md-3">
+        <h2 class="h6 text-white">Fale com a gente</h2>
+        <p class="mb-2">
+          <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+        </p>
+        {% if social_links %}
+          <ul class="site-footer__links">
+            {% for label, url in social_links %}
+              <li><a href="{{ url }}" rel="noopener noreferrer">{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
       </div>
     </div>
 
     <div class="site-footer__disclosure">
-      <p class="mb-1">
-        Alguns links neste site são comerciais. Se você comprar por eles, podemos receber
-        uma comissão, sem custo adicional para você.
-      </p>
+      {% if commercial_disclosure %}
+        <p class="mb-1">{{ commercial_disclosure }}</p>
+      {% endif %}
       <p class="mb-0">&copy; {% now "Y" %} {{ site_name }}. Todos os direitos reservados.</p>
     </div>
   </div>

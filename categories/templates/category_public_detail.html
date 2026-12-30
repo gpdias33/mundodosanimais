@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.seo_title|default:category.name }} · {{ site_name }}{% endblock %}
+{% block meta_description %}{{ category.seo_description|default:category.description }}{% endblock %}
+
+{% block content %}
+  <section class="section-padding">
+    <div class="container">
+      {% include 'components/_breadcrumbs.html' with current_page_title=category.name %}
+
+      <h1>{{ category.name }}</h1>
+      {% if category.description %}
+        <p class="reading-column mt-3">{{ category.description }}</p>
+      {% endif %}
+
+      {% if children %}
+        <nav class="category-pills mt-3" aria-label="Subcategorias">
+          {% for child in children %}
+            <a href="{{ child.get_absolute_url }}" class="category-pill">{{ child.name }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+
+      {% if articles %}
+        <div class="row g-4 mt-1">
+          {% for article in articles %}
+            <div class="col-12 col-md-6 col-xl-4">
+              {% include 'components/_article_card.html' %}
+            </div>
+          {% endfor %}
+        </div>
+        {% include 'components/_pagination.html' %}
+      {% else %}
+        {% include 'components/_empty_state.html' with empty_message='Ainda não há artigos nesta categoria.' %}
+
+        {% if other_categories %}
+          <nav class="category-pills mt-4" aria-label="Outras categorias">
+            <p class="mb-2">Veja outras categorias:</p>
+            {% for other in other_categories %}
+              <a href="{{ other.get_absolute_url }}" class="category-pill">{{ other.name }}</a>
+            {% endfor %}
+          </nav>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

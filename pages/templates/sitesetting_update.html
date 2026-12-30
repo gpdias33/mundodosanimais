@@ -1,0 +1,13 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Configurações do site{% endblock %}
+
+{% block content %}
+  <p class="panel-indicator__hint">
+    Nome, logotipo, redes sociais, e-mail de contato e textos de aviso usados no site
+    inteiro (RF-042).
+  </p>
+
+  {% url 'panel_home' as cancel_url %}
+  {% include 'components/_panel_form.html' %}
+{% endblock %}

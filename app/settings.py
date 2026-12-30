@@ -109,6 +109,9 @@ LOCAL_APPS = [
     'authors',
     'images',
     'articles',
+    'pages',
+    'contacts',
+    'analytics',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS

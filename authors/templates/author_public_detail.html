@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ author.name }} · {{ site_name }}{% endblock %}
+{% block meta_description %}{{ author.bio|truncatechars:150|default:author.name }}{% endblock %}
+
+{% block content %}
+  <section class="section-padding">
+    <div class="container">
+      {% include 'components/_breadcrumbs.html' with current_page_title=author.name %}
+
+      <div class="row g-4 align-items-center mt-1">
+        {% if author.photo %}
+          <div class="col-auto">
+            <img src="{{ author.photo.file.url }}" alt="{{ author.photo.alt_text }}"
+                 class="author-photo" width="128" height="128">
+          </div>
+        {% endif %}
+        <div class="col">
+          <h1 class="mb-1">{{ author.name }}</h1>
+          {% if author.credentials %}
+            <p class="article-meta mb-2">{{ author.credentials }}</p>
+          {% endif %}
+          {% if author.bio %}
+            <p class="reading-column mb-0">{{ author.bio }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <h2 class="mt-5">Artigos</h2>
+      {% if articles %}
+        <div class="row g-4 mt-1">
+          {% for article in articles %}
+            <div class="col-12 col-md-6 col-xl-4">
+              {% include 'components/_article_card.html' %}
+            </div>
+          {% endfor %}
+        </div>
+        {% include 'components/_pagination.html' %}
+      {% else %}
+        {% include 'components/_empty_state.html' with empty_message='Este autor ainda não tem artigos publicados.' %}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

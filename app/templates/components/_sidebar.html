@@ -1,6 +1,8 @@
 {% load static %}
-{# Menu do painel conforme a permissão (RF-039). Os itens de cada etapa entram
-   junto com o app correspondente; aqui ficam os que já existem. #}
+{% comment %}
+  Menu do painel conforme a permissão (RF-039). Os itens de cada etapa entram junto
+  com o app correspondente; aqui ficam os que já existem.
+{% endcomment %}
 <nav class="panel-sidebar" aria-label="Menu do painel">
   <a href="{% url 'home' %}" class="mb-3">
     <img src="{% static 'images/logo-white.png' %}" alt="{{ site_name }}" width="110">
@@ -28,10 +30,18 @@
     <a href="{% url 'author_list' %}">Autores</a>
   {% endif %}
 
+  {% if perms.pages.view_page %}
+    <a href="{% url 'page_list' %}">Páginas</a>
+  {% endif %}
+
+  {% if perms.contacts.view_contactmessage %}
+    <a href="{% url 'contact_message_list' %}">Mensagens</a>
+  {% endif %}
+
   {% if request.user.is_administrator %}
     <a href="#">Produtos</a>
     <a href="#">Relatórios</a>
-    <a href="#">Configurações</a>
+    <a href="{% url 'site_setting' %}">Configurações</a>
     <a href="{% url 'admin:index' %}">Usuários e grupos</a>
   {% endif %}
 

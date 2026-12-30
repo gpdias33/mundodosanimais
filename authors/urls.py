@@ -1,8 +1,8 @@
-"""Rotas de autores no painel. A página pública do autor entra na E2."""
+"""Rotas de autores: telas do painel e página pública do autor."""
 
 from django.urls import path
 
-from . import views
+from . import public_views, views
 
 urlpatterns = [
     path('painel/autores/', views.AuthorListView.as_view(), name='author_list'),
@@ -17,5 +17,10 @@ urlpatterns = [
         'painel/autores/<int:pk>/excluir/',
         views.AuthorDeleteView.as_view(),
         name='author_delete',
+    ),
+    path(
+        'autores/<slug:slug>/',
+        public_views.AuthorPublicDetailView.as_view(),
+        name='author_public_detail',
     ),
 ]

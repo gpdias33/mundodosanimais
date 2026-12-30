@@ -1,0 +1,18 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Excluir página{% endblock %}
+
+{% block content %}
+  <p>Excluir a página <strong>{{ page.title }}</strong> (<code>/{{ page.slug }}/</code>)?</p>
+  <p class="panel-indicator__hint">
+    Para tirar do ar sem perder o texto, desmarque "publicada" na edição.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-danger">Excluir página</button>
+      <a href="{% url 'page_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

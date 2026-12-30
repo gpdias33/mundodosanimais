@@ -102,6 +102,12 @@ class Category(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
+        """Endereço público: `/categorias/caes/` ou `/categorias/caes/racas/`."""
+        if self.parent_id:
+            return reverse('subcategory_public_detail', args=[self.parent.slug, self.slug])
+        return reverse('category_public_detail', args=[self.slug])
+
+    def get_panel_url(self):
         return reverse('category_detail', args=[self.pk])
 
     @property

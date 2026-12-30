@@ -1,0 +1,45 @@
+{% extends 'base_panel.html' %}
+
+{% block page_title %}Mensagem de contato{% endblock %}
+
+{% block content %}
+  <dl class="row">
+    <dt class="col-sm-3">Recebida em</dt>
+    <dd class="col-sm-9">{{ contact_message.created_at|date:'d/m/Y H:i' }}</dd>
+
+    <dt class="col-sm-3">Nome</dt>
+    <dd class="col-sm-9">{{ contact_message.name }}</dd>
+
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9"><a href="mailto:{{ contact_message.email }}">{{ contact_message.email }}</a></dd>
+
+    <dt class="col-sm-3">Assunto</dt>
+    <dd class="col-sm-9">{{ contact_message.subject|default:'—' }}</dd>
+
+    <dt class="col-sm-3">Situação</dt>
+    <dd class="col-sm-9">{{ contact_message.get_status_display }}</dd>
+
+    <dt class="col-sm-3">Mensagem</dt>
+    <dd class="col-sm-9">{{ contact_message.message|linebreaksbr }}</dd>
+  </dl>
+
+  {% if perms.contacts.change_contactmessage %}
+    <form method="post" action="{% url 'contact_message_status' contact_message.pk %}" class="d-flex flex-wrap gap-2 align-items-end">
+      {% csrf_token %}
+      <div>
+        <label class="form-label" for="situacao">Mudar situação</label>
+        <select name="status" id="situacao" class="form-select">
+          {% for value, label in contact_message.Status.choices %}
+            <option value="{{ value }}" {% if contact_message.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn-theme">Salvar</button>
+    </form>
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="mailto:{{ contact_message.email }}?subject=Re: {{ contact_message.subject|default:'sua mensagem' }}" class="btn-theme">Responder por e-mail</a>
+    <a href="{% url 'contact_message_list' %}" class="btn btn-outline-secondary">Voltar</a>
+  </div>
+{% endblock %}

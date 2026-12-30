@@ -1,0 +1,35 @@
+{# Card de artigo, usado na home e em todas as listagens (seção 9 do PRD). #}
+<article class="article-card h-100">
+  <a href="{{ article.get_absolute_url }}" class="article-card__cover">
+    {% if article.cover %}
+      <img src="{{ article.cover.file.url }}" alt="{{ article.cover.alt_text }}"
+           srcset="{{ article.cover.srcset }}"
+           sizes="(max-width: 767px) 100vw, 33vw"
+           width="{{ article.cover.width }}" height="{{ article.cover.height }}"
+           loading="lazy" decoding="async">
+    {% else %}
+      <span class="article-card__cover--empty" aria-hidden="true"></span>
+    {% endif %}
+  </a>
+
+  <div class="article-card__body">
+    {% if article.category %}
+      <a class="article-card__category" href="{{ article.category.get_absolute_url }}">
+        {{ article.category.name }}
+      </a>
+    {% endif %}
+
+    <h3 class="article-card__title">
+      <a href="{{ article.get_absolute_url }}">{{ article.title }}</a>
+    </h3>
+
+    {% if article.summary %}
+      <p class="article-card__summary">{{ article.summary|truncatechars:140 }}</p>
+    {% endif %}
+
+    <p class="article-card__meta">
+      {% if article.author %}{{ article.author.name }} · {% endif %}
+      <time datetime="{{ article.publish_at|date:'c' }}">{{ article.publish_at|date:'d/m/Y' }}</time>
+    </p>
+  </div>
+</article>

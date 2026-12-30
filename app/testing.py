@@ -8,10 +8,18 @@ from io import BytesIO
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.mail.backends.base import BaseEmailBackend
 from django.core.management import call_command
 from PIL import Image
 
 PASSWORD = 'senha-bem-longa-1'
+
+
+class BrokenEmailBackend(BaseEmailBackend):
+    """Backend que sempre falha, para conferir que a falha de aviso é tolerada."""
+
+    def send_messages(self, email_messages):
+        raise OSError('Servidor de e-mail indisponível (simulado nos testes).')
 
 
 def create_groups():

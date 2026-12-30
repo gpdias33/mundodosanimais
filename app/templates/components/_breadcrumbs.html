@@ -1,0 +1,14 @@
+{# Trilha de navegação. `breadcrumbs` é uma lista de objetos com get_absolute_url. #}
+<nav aria-label="Trilha de navegação" class="breadcrumbs">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">Início</a></li>
+    {% for item in breadcrumbs %}
+      <li class="breadcrumb-item">
+        <a href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+      </li>
+    {% endfor %}
+    {% if current_page_title %}
+      <li class="breadcrumb-item active" aria-current="page">{{ current_page_title }}</li>
+    {% endif %}
+  </ol>
+</nav>

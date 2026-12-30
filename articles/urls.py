@@ -1,8 +1,8 @@
-"""Rotas de artigos no painel. As páginas públicas entram na E2."""
+"""Rotas de artigos: telas do painel e páginas públicas."""
 
 from django.urls import path
 
-from . import views
+from . import public_views, views
 
 urlpatterns = [
     path('painel/artigos/', views.ArticleListView.as_view(), name='article_list'),
@@ -32,5 +32,12 @@ urlpatterns = [
         'painel/artigos/<int:pk>/arquivar/',
         views.ArticleArchiveView.as_view(),
         name='article_archive',
+    ),
+    # Páginas públicas (seção 9 do PRD).
+    path('busca/', public_views.ArticleSearchView.as_view(), name='article_search'),
+    path(
+        'artigos/<slug:slug>/',
+        public_views.ArticlePublicDetailView.as_view(),
+        name='article_public_detail',
     ),
 ]

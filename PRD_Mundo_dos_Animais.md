@@ -664,8 +664,8 @@ As etapas E3 e E4 podem trocar de ordem. Se for preciso lançar antes, a E4 é a
 
 **Situação das etapas**
 
-- [ ] E0. Fundação
-- [ ] E1. Núcleo editorial
+- [X] E0. Fundação
+- [X] E1. Núcleo editorial
 - [ ] E2. Portal público
 - [ ] E3. SEO
 - [ ] E4. Links de produtos

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Mensagem enviada · {{ site_name }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+  <section class="section-padding">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+          <h1>Mensagem enviada</h1>
+          <p class="reading-column mt-3">
+            Obrigado por escrever. Respondemos no e-mail informado assim que possível.
+          </p>
+          <a class="btn-theme mt-3" href="{% url 'home' %}">Voltar ao início</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
