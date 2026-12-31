@@ -332,3 +332,32 @@ class ImagePipelineTests(HomologTestCase):
         html = self.client.get(reverse('home')).content.decode()
         self.assertIn('hero-animais-1070.webp', html)
         self.assertNotIn('hero-animais.png', html)
+
+
+class HealthEndpointTests(HomologTestCase):
+    """Verificação de saúde, usada pelo contêiner e pelo monitoramento (RNF-014)."""
+
+    def test_responds_ok_when_everything_answers(self):
+        response = self.client.get(reverse('health'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(), {'estado': 'ok', 'banco': 'ok', 'cache': 'ok'}
+        )
+
+    def test_reports_failure_when_the_database_is_out(self):
+        from unittest.mock import patch
+
+        with patch('app.views.connection.cursor', side_effect=OSError('banco fora')):
+            response = self.client.get(reverse('health'))
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()['banco'], 'falha')
+
+    def test_does_not_leak_details(self):
+        corpo = self.client.get(reverse('health')).content.decode()
+        for termo in ('Django', 'postgres', 'sqlite', 'versão', 'Traceback'):
+            self.assertNotIn(termo.lower(), corpo.lower())
+
+    def test_robots_keeps_it_out_of_the_index(self):
+        corpo = self.client.get('/robots.txt').content.decode()
+        self.assertIn('Disallow: /saude/', corpo)

@@ -1,0 +1,30 @@
+# Nada do ambiente local entra na imagem.
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Banco, mídia e estáticos vivem em volumes, não na imagem.
+db.sqlite3
+db.sqlite3-*
+media/
+staticfiles/
+backups/
+
+# Segredos e arquivos de trabalho.
+.env
+*.log
+.coverage
+htmlcov/
+
+# Controle de versão, documentação pesada e ferramentas locais.
+.git/
+.gitignore
+.github/
+contexto/
+design_system/
+docs/
+*.md
+.claude/
+.vscode/
+.idea/

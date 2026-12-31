@@ -1,8 +1,14 @@
-"""Página inicial do blog, tela inicial do painel e robots.txt."""
+"""Página inicial do blog, tela inicial do painel, robots.txt e verificação de saúde."""
+
+import logging
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.cache import cache
+from django.db import connection
 from django.db.models import Prefetch, Sum
+from django.http import JsonResponse
 from django.urls import reverse
+from django.views import View
 from django.views.generic import ListView, TemplateView
 
 from articles.public_views import PublicArticleMixin
@@ -11,6 +17,8 @@ from pages.models import SiteSetting
 
 from . import metrics
 from .seo import SeoMixin, absolute
+
+logger = logging.getLogger(__name__)
 
 RECENT_LIMIT = 9
 FEATURED_LIMIT = 4
@@ -69,6 +77,39 @@ class RobotsView(TemplateView):
         context = super().get_context_data(**kwargs)
         context['sitemap_url'] = absolute(self.request, reverse('sitemap_index'))
         return context
+
+
+class HealthView(View):
+    """Verificação de saúde, para o contêiner e o monitoramento externo (RNF-014).
+
+    Responde 200 quando o banco e o cache respondem, e 503 quando algo falha. Não
+    revela versão, caminho nem dado de negócio.
+    """
+
+    def get(self, request):
+        partes = {}
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT 1')
+                cursor.fetchone()
+            partes['banco'] = 'ok'
+        except Exception:
+            logger.exception('Verificação de saúde: banco indisponível')
+            partes['banco'] = 'falha'
+
+        try:
+            cache.set('saude', '1', 10)
+            partes['cache'] = 'ok' if cache.get('saude') == '1' else 'falha'
+        except Exception:
+            logger.exception('Verificação de saúde: cache indisponível')
+            partes['cache'] = 'falha'
+
+        saudavel = all(estado == 'ok' for estado in partes.values())
+        return JsonResponse(
+            {'estado': 'ok' if saudavel else 'falha', **partes},
+            status=200 if saudavel else 503,
+        )
 
 
 class PanelHomeView(LoginRequiredMixin, TemplateView):

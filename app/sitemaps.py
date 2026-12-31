@@ -34,7 +34,8 @@ class StaticSitemap(Sitemap):
 class ArticleSitemap(Sitemap):
     changefreq = 'weekly'
     priority = 0.9
-    limit = 1000
+    # Arquivos menores: com mil artigos, um único sitemap passaria de 150 KB.
+    limit = 500
 
     def items(self):
         return Article.objects.public().order_by('-publish_at')

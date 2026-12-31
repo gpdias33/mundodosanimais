@@ -2,6 +2,7 @@ User-agent: *
 Disallow: /painel/
 Disallow: /django-admin/
 Disallow: /busca/
+Disallow: /saude/
 Allow: /
 
 Sitemap: {{ sitemap_url }}

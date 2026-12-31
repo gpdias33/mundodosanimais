@@ -1,0 +1,20 @@
+# Tarefas diárias do servidor (E6). Instale no host com:
+#
+#   crontab /caminho/para/o/projeto/cron
+#
+# Os horários estão em UTC-3 se o servidor estiver em America/Sao_Paulo; confirme
+# com `timedatectl`.
+
+PROJETO=/opt/mundodosanimais
+
+# 03:00 — backup do banco e da mídia, guardados por 14 dias (RNF-013).
+0 3 * * * cd $PROJETO && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db /app/scripts/backup.sh >> /var/log/mundodosanimais-backup.log 2>&1
+
+# 03:30 — cópia para fora do servidor. Troque pelo seu destino (RNF-013).
+# 30 3 * * * rclone sync $PROJETO/backups remoto:mundodosanimais-backups >> /var/log/mundodosanimais-backup.log 2>&1
+
+# 04:00 — expurgo dos dados fora do prazo: cliques e mensagens (RN-027).
+0 4 * * * cd $PROJETO && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T web python manage.py purge_data >> /var/log/mundodosanimais-purge.log 2>&1
+
+# Domingo, 04:30 — arquivos de mídia sem registro apenas listados, para conferência.
+30 4 * * 0 cd $PROJETO && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T web python manage.py clean_media >> /var/log/mundodosanimais-midia.log 2>&1

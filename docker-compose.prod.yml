@@ -1,0 +1,31 @@
+# Sobreposição de produção (E6, parte 3).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# O que muda em relação ao computador: o banco deixa de publicar porta (RNF-010), o
+# Nginx atende em HTTPS com os certificados de nginx/certs/, e os serviços voltam
+# sozinhos depois de um reinício do servidor.
+
+services:
+  db:
+    ports: !override []
+    restart: always
+
+  web:
+    restart: always
+    environment:
+      DEBUG: "False"
+      SECURE_SSL_REDIRECT: "True"
+      SECURE_HSTS_SECONDS: "31536000"
+
+  nginx:
+    restart: always
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes: !override
+      - ./nginx/conf.d/producao.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - estaticos:/var/www/static:ro
+      - midia:/var/www/media:ro

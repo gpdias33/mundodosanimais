@@ -29,6 +29,9 @@ staticfiles/
 # Certificados do proxy em produção
 nginx/certs/
 
+# Cópias de segurança e exportações de dados
+backups/
+
 # Cobertura de testes
 .coverage
 htmlcov/

@@ -13,13 +13,13 @@ espaçamentos (seção 9 do PRD).
 |---|---|
 | Linguagem | Python 3.13 |
 | Framework | Django 5.2 LTS |
-| Banco | SQLite (padrão do Django) |
+| Banco | SQLite no computador, PostgreSQL 18 nos containers |
 | Interface | Templates Django + Bootstrap 5.3 |
-| Execução | Ambiente virtual do Python e `manage.py runserver` |
+| Execução | `manage.py runserver` no dia a dia; Docker Compose com Gunicorn e Nginx para publicar |
 
-PostgreSQL, Docker e publicação em VPS só entram na etapa E6, depois da aplicação
-pronta e homologada no computador (decisão D-20 do PRD). Até lá, nenhum arquivo de
-Docker é criado e o projeto roda direto na máquina.
+O desenvolvimento acontece com SQLite e `runserver`, sem Docker (decisão D-20 do
+PRD). A pilha em containers existe para publicar — e também pode ser usada no
+computador, quando quiser conferir o ambiente completo.
 
 ## Subir o projeto
 
@@ -79,6 +79,29 @@ O superusuário já acessa tudo. Para as demais contas, entre em
 
 O menu do painel passa a mostrar só o que aquele perfil pode acessar (RF-039).
 
+## Subir a pilha completa (como em produção)
+
+Precisa do Docker Desktop. Com o `.env` preenchido (inclusive `POSTGRES_PASSWORD`):
+
+```powershell
+docker compose up -d --build
+```
+
+Sobem três serviços — PostgreSQL, aplicação (Gunicorn) e proxy (Nginx) — e o site
+fica em <http://localhost:8080>. A verificação de saúde responde em
+<http://localhost:8080/saude/>.
+
+```powershell
+docker compose ps                  # situação dos serviços
+docker compose logs -f web         # log da aplicação
+docker compose exec web python manage.py test    # a suíte roda no PostgreSQL
+docker compose down                # para tudo, mantendo os dados
+```
+
+Para publicar na VPS, o roteiro completo — migração dos dados, HTTPS, backup,
+monitoramento e reversão — está em [`docs/e6-roteiro.md`](docs/e6-roteiro.md), e a
+lista do dia do lançamento em [`docs/lancamento.md`](docs/lancamento.md).
+
 ## Comandos do dia a dia
 
 ```bash
@@ -132,6 +155,7 @@ Para começar do zero, apague `db.sqlite3` e rode `migrate`, `createcachetable`,
 | Relatório de cliques | `/painel/relatorios/cliques/` |
 | Configurações | `/painel/configuracoes/` |
 | Usuários e grupos | `/django-admin/` |
+| Verificação de saúde | `/saude/` |
 
 A rota das páginas institucionais casa com qualquer endereço de um nível, então vem
 por último: nenhuma página cadastrada cobre uma rota fixa do blog.
@@ -162,6 +186,8 @@ Além das permissões padrão do Django, os artigos têm três próprias: `publi
 
 ```text
 app/              projeto Django: configuração, rotas, views, métricas, templates e estáticos
+nginx/            configuração do proxy (computador e produção)
+scripts/          entrada do contêiner, backup e restauração
 authentication/   usuário próprio, acesso e grupos
 categories/       categorias e subcategorias, em até dois níveis
 tags/             tags
@@ -337,6 +363,9 @@ Concluídas:
 - **E5. Homologação local** — revisão de segurança, acessibilidade, desempenho,
   privacidade e textos, com as correções e as pendências registradas em
   `docs/homologacao-e5.md`.
+- **E6. Containers e publicação** — partes 1 e 2 feitas e conferidas: dados migrados
+  para o PostgreSQL, pilha com um comando, backup e restauração testados e desempenho
+  medido com 1.000 artigos. A parte 3 (VPS, domínio e HTTPS) está pronta como roteiro,
+  à espera do servidor.
 
-A próxima é a E6 (PostgreSQL, Docker, VPS, HTTPS, backup e monitoramento), que só
-começa a seu pedido. O plano completo está na seção 12 do PRD.
+O plano completo está na seção 12 do PRD.

@@ -104,7 +104,18 @@ class SettingsTests(TestCase):
         from django.conf import settings
         self.assertEqual(settings.AUTH_USER_MODEL, 'authentication.User')
 
-    def test_database_is_sqlite(self):
-        """SQLite da E0 à E5; PostgreSQL só na E6 (D-20)."""
+    def test_database_engine_follows_the_setting(self):
+        """SQLite no computador, PostgreSQL nos containers (D-20, E6).
+
+        O mesmo código roda nos dois bancos: quem escolhe é `DB_ENGINE`.
+        """
         from django.conf import settings
-        self.assertEqual(settings.DATABASES['default']['ENGINE'], 'django.db.backends.sqlite3')
+
+        esperado = {
+            'sqlite': 'django.db.backends.sqlite3',
+            'postgresql': 'django.db.backends.postgresql',
+        }
+        self.assertIn(settings.DB_ENGINE, esperado)
+        self.assertEqual(
+            settings.DATABASES['default']['ENGINE'], esperado[settings.DB_ENGINE]
+        )

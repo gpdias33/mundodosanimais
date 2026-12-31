@@ -13,7 +13,7 @@ from django.urls import include, path
 from pages.urls import public_urlpatterns as page_public_urls
 
 from .sitemaps import SITEMAPS
-from .views import HomeView, PanelHomeView, RobotsView
+from .views import HealthView, HomeView, PanelHomeView, RobotsView
 
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
@@ -44,6 +44,7 @@ urlpatterns = [
         name='sitemap_section',
     ),
     path('robots.txt', RobotsView.as_view(), name='robots'),
+    path('saude/', HealthView.as_view(), name='health'),
 
     path('django-admin/', admin.site.urls),
 ]
