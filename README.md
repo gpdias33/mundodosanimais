@@ -225,7 +225,8 @@ incluindo `<script>`, é removido.
 - **Dados pessoais**: o inventário, o prazo de cada dado e o canal do titular estão em
   [`docs/lgpd.md`](docs/lgpd.md). Nenhum IP é gravado, nem nos logs.
 - **Homologação**: o resultado da revisão da E5, com o que foi corrigido e o que ficou
-  pendente, está em [`docs/homologacao-e5.md`](docs/homologacao-e5.md).
+  pendente, está em [`docs/homologacao-e5.md`](docs/homologacao-e5.md). O roteiro de
+  aceite, tela por tela, está em [`docs/aceite-mvp.md`](docs/aceite-mvp.md).
 
 ## Identidade visual
 
