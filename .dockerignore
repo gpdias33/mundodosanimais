@@ -13,6 +13,10 @@ backups/
 
 # Segredos e arquivos de trabalho.
 .env
+# Os certificados são montados por volume no Nginx. Além de não terem o que
+# fazer na imagem, o certbot grava parte deles só para o root e o build
+# falharia ao ler o contexto.
+nginx/certs/
 *.log
 .coverage
 htmlcov/
