@@ -17,6 +17,11 @@ services:
       DEBUG: "False"
       SECURE_SSL_REDIRECT: "True"
       SECURE_HSTS_SECONDS: "31536000"
+      # O arquivo base fixa ALLOWED_HOSTS para o computador, e o que está fixo em
+      # `environment` vence o `env_file`. Em produção ele volta a vir do .env, com
+      # localhost no fim porque a verificação de saúde do contêiner chama o
+      # próprio Gunicorn em http://localhost:8000/saude/.
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS},localhost,127.0.0.1"
 
   nginx:
     restart: always
