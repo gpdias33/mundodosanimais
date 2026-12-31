@@ -18,3 +18,14 @@ PROJETO=/opt/mundodosanimais
 
 # Domingo, 04:30 — arquivos de mídia sem registro apenas listados, para conferência.
 30 4 * * 0 cd $PROJETO && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T web python manage.py clean_media >> /var/log/mundodosanimais-midia.log 2>&1
+
+# Dia 1, 05:00 — renovação do certificado. Ele vale 90 dias e o certbot só renova
+# o que está perto de vencer, então repetir todo mês não custa nada.
+#
+# O Nginx para para liberar a porta 80, e o `--deploy-hook` copia os arquivos para
+# onde ele os espera. A cópia acontece dentro do contêiner do certbot porque lá ela
+# é feita como root, dona dos arquivos que o certbot acabou de gravar.
+#
+# O `;` antes do `start` é proposital: o Nginx precisa voltar mesmo que a renovação
+# falhe, senão o site fica fora do ar até alguém reparar.
+0 5 1 * * cd $PROJETO && docker compose -f docker-compose.yml -f docker-compose.prod.yml stop nginx && docker run --rm -p 80:80 -v $PROJETO/nginx/certs:/etc/letsencrypt certbot/certbot renew --standalone --deploy-hook "cp /etc/letsencrypt/live/mundodosanimais.blog/fullchain.pem /etc/letsencrypt/fullchain.pem && cp /etc/letsencrypt/live/mundodosanimais.blog/privkey.pem /etc/letsencrypt/privkey.pem" >> /var/log/mundodosanimais-certificado.log 2>&1 ; cd $PROJETO && docker compose -f docker-compose.yml -f docker-compose.prod.yml start nginx >> /var/log/mundodosanimais-certificado.log 2>&1
