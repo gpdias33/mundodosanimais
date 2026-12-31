@@ -98,9 +98,10 @@ docker compose exec web python manage.py test    # a suíte roda no PostgreSQL
 docker compose down                # para tudo, mantendo os dados
 ```
 
-Para publicar na VPS, o roteiro completo — migração dos dados, HTTPS, backup,
-monitoramento e reversão — está em [`docs/e6-roteiro.md`](docs/e6-roteiro.md), e a
-lista do dia do lançamento em [`docs/lancamento.md`](docs/lancamento.md).
+O site está no ar em <https://mundodosanimais.blog>. O roteiro da publicação —
+migração dos dados, HTTPS, backup, monitoramento e reversão — está em
+[`docs/e6-roteiro.md`](docs/e6-roteiro.md), já com o que foi conferido no servidor, e
+a lista do lançamento em [`docs/lancamento.md`](docs/lancamento.md).
 
 ## Comandos do dia a dia
 
@@ -363,9 +364,11 @@ Concluídas:
 - **E5. Homologação local** — revisão de segurança, acessibilidade, desempenho,
   privacidade e textos, com as correções e as pendências registradas em
   `docs/homologacao-e5.md`.
-- **E6. Containers e publicação** — partes 1 e 2 feitas e conferidas: dados migrados
-  para o PostgreSQL, pilha com um comando, backup e restauração testados e desempenho
-  medido com 1.000 artigos. A parte 3 (VPS, domínio e HTTPS) está pronta como roteiro,
-  à espera do servidor.
+- **E6. Containers e publicação** — dados migrados para o PostgreSQL, pilha com um
+  comando, backup e restauração testados e desempenho medido com 1.000 artigos. O
+  site está **no ar** em <https://mundodosanimais.blog> desde 31/12/2026, com HTTPS,
+  backup diário e renovação do certificado agendados. Seguem em aberto o e-mail de
+  saída, a cópia dos backups para fora do servidor e o monitoramento externo — todos
+  dependem de conta em terceiros e estão descritos em `docs/lancamento.md`.
 
 O plano completo está na seção 12 do PRD.

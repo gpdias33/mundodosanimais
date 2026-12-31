@@ -120,8 +120,15 @@ docker compose down -v                # para tudo e APAGA os dados
 
 ## Parte 3 — Publicação na VPS
 
-Esta parte **ainda não foi executada**: depende da sua VPS, do domínio e dos
-certificados. Siga na ordem.
+**Executada em 31/12/2026.** O site está no ar em <https://mundodosanimais.blog>. O
+que segue é o roteiro como foi seguido, já com os valores reais; o resultado da
+conferência está em "O que foi conferido na VPS", no fim do documento.
+
+| | |
+|---|---|
+| Servidor | Hostinger KVM 2 (2 vCPU, 8 GB, 100 GB), Ubuntu 24.04 LTS |
+| Endereço | `195.200.1.154` |
+| Projeto | `/opt/mundodosanimais`, do usuário `blog` |
 
 ### 3.1 Preparar o servidor
 
@@ -208,11 +215,24 @@ cp live/mundodosanimais.blog/fullchain.pem .
 cp live/mundodosanimais.blog/privkey.pem .
 ```
 
-Renovação: o certificado vale 90 dias. Agende no `cron` do host:
+O e-mail do certbot recebe o aviso de vencimento, então use um endereço que você lê
+de verdade — aqui foi o `gpdias33@gmail.com`, e não o `contato@` do domínio, que
+ainda não existe.
 
-```cron
-0 5 1 * * cd /opt/mundodosanimais && docker compose -f docker-compose.yml -f docker-compose.prod.yml stop nginx && docker run --rm -p 80:80 -v /opt/mundodosanimais/nginx/certs:/etc/letsencrypt certbot/certbot renew --standalone && cp nginx/certs/live/mundodosanimais.blog/*.pem nginx/certs/ && docker compose -f docker-compose.yml -f docker-compose.prod.yml start nginx
+Renovação: o certificado vale 90 dias e a tarefa já está no arquivo `cron` do
+projeto, instalada no passo 3.7. Para conferir sem esperar o vencimento:
+
+```bash
+cd /opt/mundodosanimais
+docker compose -f docker-compose.yml -f docker-compose.prod.yml stop nginx
+docker run --rm -p 80:80 -v /opt/mundodosanimais/nginx/certs:/etc/letsencrypt \
+  certbot/certbot renew --standalone --dry-run
+docker compose -f docker-compose.yml -f docker-compose.prod.yml start nginx
 ```
+
+> O certbot grava o que está em `live/` como root. Por isso a cópia dos arquivos
+> renovados é feita pelo `--deploy-hook`, **dentro** do contêiner: o usuário `blog`
+> não consegue ler esses arquivos no host.
 
 ### 3.5 Subir
 
@@ -235,15 +255,56 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml cp dados-sqlite.
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec web python manage.py loaddata dados-sqlite.json
 tar -xzf midia-antes-da-e6.tar.gz
 docker compose -f docker-compose.yml -f docker-compose.prod.yml cp media/. web:/app/media/
-docker compose -f docker-compose.yml -f docker-compose.prod.yml exec web python manage.py createsuperuser
+```
+
+O `loaddata` traz **as contas junto com o conteúdo**, com as senhas que elas tinham
+no seu computador. Antes de anunciar o endereço, trate as três:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec web python manage.py shell
+```
+
+```python
+from authentication.models import User
+User.objects.filter(email__endswith='@exemplo.com').update(is_active=False)
+u = User.objects.get(email='gpdias33@gmail.com'); u.set_password('<senha nova>'); u.save()
+```
+
+As contas de homologação ficam desativadas em vez de apagadas, para que o painel
+continue mostrando quem criou cada artigo. Depois apague os arquivos da carga, que
+não têm por que ficar no servidor:
+
+```bash
+rm -f dados-sqlite.json midia-antes-da-e6.tar.gz
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec --user root web rm -f /app/dados-sqlite.json
 ```
 
 ### 3.7 Tarefas automáticas
 
+O `cron` precisa poder escrever nos arquivos de log, que ainda não existem. Crie-os
+como root, com o `blog` de dono:
+
 ```bash
-# Ajuste o caminho no arquivo `cron` e instale
+for f in backup purge midia certificado; do
+  install -m 640 -o blog -g blog /dev/null /var/log/mundodosanimais-$f.log
+done
+timedatectl set-timezone America/Sao_Paulo    # os horários do arquivo são locais
+```
+
+Depois, como `blog`:
+
+```bash
 crontab /opt/mundodosanimais/cron
 crontab -l
+```
+
+São quatro tarefas: backup diário, expurgo por prazo, conferência semanal da mídia e
+renovação mensal do certificado. Rode o backup uma vez à mão para conferir, em vez de
+esperar as 3h:
+
+```bash
+cd /opt/mundodosanimais
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db /app/scripts/backup.sh
 ```
 
 Configure também a **cópia para fora do servidor** (RNF-013): descomente a linha do
@@ -313,6 +374,53 @@ Teste esta restauração **antes do lançamento** e **a cada trimestre** (RNF-01
 | Restauração | Apagamos 1.000 artigos e 6 cliques e recuperamos tudo pelo `restore.sh`; site de pé em seguida |
 | Dados sobrevivem à recriação | `docker compose down` + `up` mantém banco e mídia |
 | Acessibilidade e SEO na pilha | 100/100 no Lighthouse |
+
+---
+
+## O que foi conferido na VPS (31/12/2026)
+
+| Item | Resultado |
+|---|---|
+| Pilha no ar | `db`, `web` e `nginx` de pé e saudáveis, com reinício automático |
+| HTTPS | Certificado do Let's Encrypt para o domínio e o `www`, válido até 31/03/2027 |
+| Renovação | Ensaio (`renew --dry-run`) bem-sucedido; tarefa mensal no `cron` |
+| Redirecionamentos | `http://` → `https://`; `www` → domínio sem `www` |
+| Verificação de saúde | `/saude/` devolve `{"estado": "ok", "banco": "ok", "cache": "ok"}` |
+| Conteúdo | 6 artigos, 12 imagens, 7 categorias e 5 páginas, com acentos e capas |
+| Páginas abrindo | home, artigo, busca, categorias, sobre, contato, `sitemap.xml`, `robots.txt` |
+| Painel | Login com a senha nova e `/painel/` abrindo; `/painel/` sem sessão vai para o login |
+| Cabeçalhos | HSTS com `preload`, CSP com nonce, `X-Frame-Options: DENY`, `nosniff` |
+| Contas | As duas de homologação desativadas; senha do superusuário trocada |
+| Backup | `backup.sh` rodado à mão: banco (111 KB) e mídia (3,3 MB) gravados |
+| Firewall | `ufw` ativo, só 22, 80 e 443 |
+| SSH | Só por chave; senha desligada e root sem senha |
+
+### Desempenho na VPS (RNF-002)
+
+60 medidas em quatro páginas, com HTTPS:
+
+| De onde | Mediana | p95 | Abaixo de 500 ms |
+|---|---|---|---|
+| Do próprio servidor | 73 ms | 80 ms | 100% |
+| De um computador no Brasil | 392 ms | 484 ms | 100% |
+
+O RNF-002 está cumprido, mas com pouca folga visto do Brasil: o servidor responde em
+73 ms e os outros ~320 ms são rede. A VPS está num centro de dados fora da América do
+Sul, e a Hostinger tem um em **Campinas**. Mudar para lá é o ganho mais barato que
+sobrou — cortaria a maior parte desses 320 ms. Exige recriar a máquina, então faça
+pelo roteiro de "Restauração completa", não no lançamento.
+
+### Pendentes, por dependerem de conta em terceiros
+
+- **Cópia dos backups para fora do servidor (RNF-013).** A linha do `rclone` está
+  comentada no arquivo `cron`; falta escolher o destino e rodar `rclone config`.
+  Enquanto isso, o backup mora só no servidor e não protege contra a perda dele.
+- **Monitoramento externo (RNF-014).** Falta cadastrar
+  <https://mundodosanimais.blog/saude/> em um serviço de verificação, a cada 5 minutos.
+- **E-mail de saída (RF-013).** A conta Hostinger não tem plano de e-mail, então o
+  `EMAIL_*` do `.env` está vazio: as mensagens do formulário de contato são gravadas e
+  aparecem no painel, mas ninguém recebe aviso. Resolve-se contratando uma caixa para
+  o domínio, ou apontando o `EMAIL_*` para outro provedor de envio.
 
 **Pendente de medição:** a nota de desempenho do Lighthouse (RNF-001). O Lighthouse
 não grava o trace neste computador (erro `NO_NAVSTART` em todas as versões testadas,
