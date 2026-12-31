@@ -669,7 +669,7 @@ As etapas E3 e E4 podem trocar de ordem. Se for preciso lançar antes, a E4 é a
 - [X] E2. Portal público
 - [X] E3. SEO
 - [X] E4. Links de produtos
-- [ ] E5. Homologação local
+- [X] E5. Homologação local
 - [ ] E6. Containers e publicação
 
 ### Etapa E6: PostgreSQL, Docker e VPS
